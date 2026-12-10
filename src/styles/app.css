@@ -640,3 +640,15 @@ body {
 .bench__field textarea {
   font-family: ui-monospace, monospace;
 }
+
+/* Shown only when the quality model predicts a poor mask; empty otherwise. */
+.quality-warning {
+  margin: var(--spacing-2) 0 0;
+  padding: var(--spacing-2) var(--spacing-3);
+  border: 1px solid currentcolor;
+  border-radius: 8px;
+  font-weight: var(--font-weight-semibold);
+}
+.quality-warning:empty {
+  display: none;
+}

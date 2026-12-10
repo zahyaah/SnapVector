@@ -90,20 +90,25 @@ const quantile = (values, q) => {
   return sorted[low] + (sorted[high] - sorted[low]) * (position - low);
 };
 const summary = Object.fromEntries(
-  ['pathCount', 'nodeCount', 'svgBytes', 'iouVsModelMask', 'iouVsCleanedMask', 'iouBrowserRender'].map(
-    (key) => {
-      const values = exported.map((r) => r[key]);
-      return [
-        key,
-        {
-          mean: values.reduce((a, b) => a + b, 0) / values.length,
-          median: quantile(values, 0.5),
-          p5: quantile(values, 0.05),
-          p95: quantile(values, 0.95),
-        },
-      ];
-    },
-  ),
+  [
+    'pathCount',
+    'nodeCount',
+    'svgBytes',
+    'iouVsModelMask',
+    'iouVsCleanedMask',
+    'iouBrowserRender',
+  ].map((key) => {
+    const values = exported.map((r) => r[key]);
+    return [
+      key,
+      {
+        mean: values.reduce((a, b) => a + b, 0) / values.length,
+        median: quantile(values, 0.5),
+        p5: quantile(values, 0.05),
+        p95: quantile(values, 0.95),
+      },
+    ];
+  }),
 );
 writeFileSync(
   new URL('./results/export_fidelity.json', import.meta.url),

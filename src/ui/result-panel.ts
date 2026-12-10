@@ -2,7 +2,7 @@ const EMPTY_HINT = 'Draw a loop around a subject to create a downloadable SVG.';
 const READY_HINT = 'Ready to download.';
 
 export interface ResultPanel {
-  showResult(svg: string, downloadFilename: string, details?: string): void;
+  showResult(svg: string, downloadFilename: string, details?: string, warning?: string): void;
   clear(): void;
 }
 
@@ -17,7 +17,14 @@ export function createResultPanel(root: HTMLElement): ResultPanel {
   const preview = root.querySelector<HTMLElement>('.result-preview');
   const downloadButton = root.querySelector<HTMLButtonElement>('.download-button');
   const hint = root.querySelector<HTMLElement>('.download-hint');
-  if (body === null || preview === null || downloadButton === null || hint === null) {
+  const quality = root.querySelector<HTMLElement>('.quality-warning');
+  if (
+    body === null ||
+    preview === null ||
+    downloadButton === null ||
+    hint === null ||
+    quality === null
+  ) {
     throw new Error('Result panel markup is incomplete');
   }
 
@@ -42,7 +49,13 @@ export function createResultPanel(root: HTMLElement): ResultPanel {
   hint.textContent = EMPTY_HINT;
 
   return {
-    showResult(svg: string, downloadFilename: string, details?: string): void {
+    showResult(
+      svg: string,
+      downloadFilename: string,
+      details?: string,
+      warning?: string,
+    ): void {
+      quality.textContent = warning ?? '';
       revokeObjectUrl();
       preview.replaceChildren();
       preview.insertAdjacentHTML('afterbegin', svg);
@@ -56,6 +69,7 @@ export function createResultPanel(root: HTMLElement): ResultPanel {
     clear(): void {
       revokeObjectUrl();
       preview.replaceChildren();
+      quality.textContent = '';
       downloadButton.disabled = true;
       hint.textContent = EMPTY_HINT;
       body.dataset.state = 'empty';

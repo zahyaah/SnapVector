@@ -10,6 +10,9 @@ import { createStrokeOverlay } from './ui/stroke-overlay.js';
 import { createThemeController } from './ui/theme.js';
 import { wireStageControls } from './ui/controls.js';
 
+import type { Point } from './lib/geometry/loop.js';
+import type { MaskQuality } from './lib/quality/assess.js';
+import type { QualityInput } from './lib/quality/features.js';
 import type { BinaryMaskResult, RunnableSession } from './lib/sam/decode.js';
 import type * as OrtNamespace from 'onnxruntime-web/wasm';
 
@@ -34,6 +37,7 @@ interface LoadedSam {
     prompt: SamPrompt,
     sourceSize: { width: number; height: number },
   ) => Promise<BinaryMaskResult>;
+  readonly assessMask: (input: QualityInput) => MaskQuality;
 }
 
 const themeToggle = document.querySelector<HTMLButtonElement>('#theme-toggle');
@@ -56,6 +60,11 @@ function formatProgress(loadedBytes: number, totalBytes: number | null): string 
 function formatMetrics(metrics: ExportMetrics): string {
   const kilobytes = Math.round(metrics.svgBytes / 1024);
   return `${String(metrics.pathCount)} path(s), ${String(metrics.nodeCount)} nodes, ${String(kilobytes)} KB, outline IoU ${metrics.iouVsModelMask.toFixed(3)}.`;
+}
+
+function formatWarning(quality: MaskQuality): string | undefined {
+  if (!quality.lowConfidence) return undefined;
+  return `Low confidence mask (predicted overlap ${formatConfidence(quality.predictedIou)}). Check the cutout, or draw the loop again.`;
 }
 
 function formatConfidence(iou: number): string {
@@ -114,7 +123,7 @@ if (stagePanel && stageEl && modelStatusEl && inferenceStatusEl) {
     }
   }
 
-  async function decodeCurrentLoop(prompt: SamPrompt): Promise<void> {
+  async function decodeCurrentLoop(prompt: SamPrompt, loop: readonly Point[]): Promise<void> {
     if (sam === null || currentEmbedding === null || stage.sourceSize === null) {
       if (modelLoadState === 'error') {
         inferenceStatus.set(
@@ -145,10 +154,19 @@ if (stagePanel && stageEl && modelStatusEl && inferenceStatusEl) {
         ? buildResult(mask, prompt.points[0]!, sourcePixels, encodePngDataUri)
         : null;
       if (result) {
+        const quality = sam.assessMask({
+          logits: mask.logits,
+          width: mask.width,
+          height: mask.height,
+          predictedIou: mask.iou,
+          loop,
+          embedding: currentEmbedding.data as Float32Array,
+        });
         resultPanel?.showResult(
           result.svg,
           sanitizeFilename(uploadFilename),
           formatMetrics(result.measure()),
+          formatWarning(quality),
         );
       } else {
         resultPanel?.clear();
@@ -167,7 +185,7 @@ if (stagePanel && stageEl && modelStatusEl && inferenceStatusEl) {
     latestPrompt = result.ok ? result.value : null;
     strokeOverlay.setDebugPrompt(debugEnabled ? latestPrompt : null);
 
-    if (latestPrompt) void decodeCurrentLoop(latestPrompt);
+    if (latestPrompt) void decodeCurrentLoop(latestPrompt, loop);
   });
 
   wireStageControls(stagePanel, stage, {
@@ -218,9 +236,10 @@ if (stagePanel && stageEl && modelStatusEl && inferenceStatusEl) {
   async function loadSamModel(): Promise<void> {
     modelLoadState = 'loading';
     modelStatus.set('Loading segmentation model…');
-    const [{ createSamSession }, decodeModule] = await Promise.all([
+    const [{ createSamSession }, decodeModule, { assessMask }] = await Promise.all([
       import('./lib/sam/session.js'),
       import('./lib/sam/decode.js'),
+      import('./lib/quality/assess.js'),
     ]);
 
     const result = await createSamSession({
@@ -250,6 +269,7 @@ if (stagePanel && stageEl && modelStatusEl && inferenceStatusEl) {
       decoder: result.value.decoder,
       runEncoder: decodeModule.runEncoder,
       runDecoder: decodeModule.runDecoder,
+      assessMask,
     };
     modelLoadState = 'ready';
     modelStatus.set('Segmentation model ready.', 'ready');

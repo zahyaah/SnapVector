@@ -20,6 +20,8 @@ export interface BinaryMaskResult {
   readonly height: number;
   /** The decoder's own confidence estimate for this mask. */
   readonly iou: number;
+  /** The raw mask logits, which the quality predictor needs for its stability score. */
+  readonly logits: Float32Array;
 }
 
 // SAM's own convention: the mask is wherever the logit is positive (sigmoid(0) = 0.5).
@@ -116,7 +118,7 @@ export function logitsToBinaryMask(
   }
 
   const iou = (iouPredictions.data as ort.Tensor.DataTypeMap['float32'])[0] ?? 0;
-  return { data, width, height, iou };
+  return { data, width, height, iou, logits };
 }
 
 export async function runDecoder(

@@ -2,6 +2,7 @@ import * as ort from 'onnxruntime-web/wasm';
 
 import { MEASURED_RUNS, runProtocol, WARMUP_RUNS } from '../lib/bench/protocol.js';
 import { loopToSamPrompt } from '../lib/geometry/prompt.js';
+import { assessMask } from '../lib/quality/assess.js';
 import { runDecoder, runEncoder } from '../lib/sam/decode.js';
 import { DECODER_MODEL_URL, ENCODER_MODEL_URL } from '../lib/sam/model-urls.js';
 import { encoderInputSize, pixelsToEncoderTensor } from '../lib/sam/preprocess.js';
@@ -103,6 +104,14 @@ async function bench(report: (message: string) => void): Promise<object> {
         buildResult(mask, prompt.value.points[0]!, source, encodePngDataUri),
       );
       if (result === null) throw new Error('The bench loop produced no cutout');
+      assessMask({
+        logits: mask.logits,
+        width: mask.width,
+        height: mask.height,
+        predictedIou: mask.iou,
+        loop,
+        embedding: embedding.data as Float32Array,
+      });
       const totalMs = performance.now() - clickStart;
 
       const heap = usedHeapBytes();
@@ -123,7 +132,7 @@ async function bench(report: (message: string) => void): Promise<object> {
     user_agent: navigator.userAgent,
     hardware_concurrency: navigator.hardwareConcurrency,
     execution_provider: 'wasm',
-    wasm_threads: crossOriginIsolated ? ort.env.wasm.numThreads ?? null : 1,
+    wasm_threads: crossOriginIsolated ? (ort.env.wasm.numThreads ?? null) : 1,
     webgpu_available: 'gpu' in navigator,
     model_bytes: downloadedBytes,
     model_download_ms: downloadMs,
