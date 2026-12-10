@@ -1,6 +1,7 @@
 # SnapVector
 
-Draw a rough loop around anything in an image. Get back a clean SVG cutout.
+Draw a rough loop around anything in an image. Get back a cutout of the real pixels
+inside it, on a transparent background, as an SVG.
 
 **[snapvector.vercel.app](https://snapvector.vercel.app)**
 
@@ -8,7 +9,7 @@ Everything runs in your browser. The image you upload is never sent anywhere: th
 no backend, no upload endpoint, and nothing to intercept it even if you wanted to. A
 [MobileSAM](https://github.com/ChaoningZhang/MobileSAM) model runs locally via ONNX
 Runtime Web to find the object you meant, and a hand-written vectorization pipeline
-turns the resulting mask into a real SVG path, not a traced bitmap.
+turns the resulting mask into a smooth vector outline.
 
 ![Draw a loop around the blue circle; a clean SVG cutout appears on the right, styled identically in light and dark mode](docs/images/readme-hero.png)
 
@@ -25,8 +26,11 @@ turns the resulting mask into a real SVG path, not a traced bitmap.
    Douglas-Peucker, and fit to cubic Bezier curves, Schneider's least-squares method
    with recursive error-driven subdivision. Holes (a donut, a mug's handle) survive as
    real holes via `fill-rule="evenodd"`, not as a filled-in blob.
-4. **Export.** A fill color is sampled from the actual source pixels inside the mask,
-   assembled into a hardened, sanitized SVG document, and offered as a download.
+4. **Export.** The photo pixels inside the mask are cropped out with a transparent
+   background, embedded in an SVG, and clipped by the traced outline. Nothing is redrawn
+   or recolored: you get the real pixels, with a smooth vector edge. The document is
+   validated before it is offered as a download. See
+   [ADR-0007](docs/adr/0007-real-photo-cutout.md).
 
 Every stage above (2 through 4) is a pure, independently unit-tested module with no DOM
 and no model dependency, `src/lib/**`, currently at 97%+ statement coverage. The
@@ -40,6 +44,8 @@ a CDN instead of vendored) are recorded as ADRs:
 - [ADR-0004: Model delivery and caching](docs/adr/0004-model-delivery-and-caching.md)
 - [ADR-0005: Hand-written vectorization](docs/adr/0005-hand-written-vectorization.md)
 - [ADR-0006: Performance checkpoint](docs/adr/0006-performance-checkpoint.md)
+- [ADR-0007: Real-photo cutout](docs/adr/0007-real-photo-cutout.md)
+- [ADR-0008: Astryx theme tokens, CSS only](docs/adr/0008-astryx-theme-tokens-only.md)
 
 The full spec, technical plan, and per-phase build logs are in [SPEC.md](SPEC.md),
 [tasks/plan.md](tasks/plan.md), and [docs/](docs/).

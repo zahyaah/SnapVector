@@ -431,7 +431,7 @@ Fixed with a symmetric upper bound on alpha (same fallback as the negative case)
 **Acceptance:**
 
 - [x] Review findings resolved or consciously declined — see the findings list below; every one was either fixed or explicitly reasoned about (the hand-rolled `poleOfInaccessibility` "reimplements a library" flag was considered and deliberately not acted on, since SPEC's own boundaries require asking before adding any runtime dependency, and ADR-0005 already made the identical call for vectorization)
-- [x] Dead code, speculative abstraction, and duplicated geometry removed — `sampleKMeansPalette` (T24, zero production callers) removed per explicit user decision; four separate hand-duplicated `Point` interfaces and two duplicated `Size` interfaces consolidated to their canonical homes (`geometry/loop.ts`, `geometry/viewport.ts`); eight hand-rolled `Math.min(Math.max(...))`/`Math.max(Math.min(...))` clamp expressions across four files (`postprocess.ts`, `loop.ts`, `prompt.ts`, `bezier.ts`) consolidated into a single `src/lib/math.ts` helper
+- [x] Dead code, speculative abstraction, and duplicated geometry removed — `sampleKMeansPalette` (T24, zero production callers) removed per explicit user decision; four separate hand-duplicated `Point` interfaces and two duplicated `Size` interfaces consolidated to their canonical homes (`geometry/loop.ts`, `geometry/viewport.ts`); eight hand-rolled `Math.min(Math.max(...))`/`Math.max(Math.min(...))` clamp expressions across four files (`postprocess.ts`, `loop.ts`, `prompt.ts`, `bezier.ts`) consolidated into a single `src/lib/math.ts` helper (note: `src/lib/math.ts` is no longer in the tree as of T34)
 - [x] Comment audit: every comment explains a non-obvious project-specific decision; obvious ones deleted — spot-checked across the codebase; found the existing discipline already solid (every comment found explains *why*, not *what*), so nothing needed deleting
       **Verify:** `npm run check` (249 tests) · coverage 97.35%/94.93%/95.68%/97.71% on `src/lib/**`, above the 90%/85% thresholds · real end-to-end browser run confirming the full pipeline still reaches a real 99%-confidence segmentation after the refactor · **Dependencies:** T31 · **Scope:** M
       **Files:** `src/lib/math.ts` (new), `src/lib/color/sample.ts`, `src/lib/color/sample.test.ts`, `src/lib/geometry/loop.ts`, `src/lib/geometry/viewport.ts`, `src/lib/geometry/prompt.ts`, `src/lib/mask/postprocess.ts`, `src/lib/sam/preprocess.ts`, `src/lib/svg/pipeline.ts`, `src/lib/vectorize/bezier.ts`, `SPEC.md`, `docs/phase-03.md`
@@ -460,3 +460,21 @@ Fixed with a symmetric upper bound on alpha (same fallback as the negative case)
   - **Criterion 13** (touch on real iOS Safari / Android Chrome): verified via Chromium mobile emulation and real touch-event dispatch (CDP `Input.dispatchTouchEvent`), not literal physical devices — no device lab was available in this environment (T29).
 - [x] All five ADRs plus any added in Phase 2 are current — six exist (0001-0006); all read through during this pass, none contradicted by anything shipped since
 - [x] Deployed and working from a cold cache — **https://snapvector.vercel.app**, verified end to end with a fresh, uncached Playwright browser context: real page load, real model download, real segmentation, real download (T33)
+
+---
+
+## Post-ship changes
+
+### T34: Real-photo cutout, Astryx theme, micro animations ✅
+
+**Description:** Replace the flat-fill export with a cutout of the real photo pixels (ADR-0007), restyle with Astryx neutral tokens, CSS only (ADR-0008), add restrained micro animations, and remove dead code found by a ponytail review.
+**Acceptance:**
+
+- [x] Export embeds the cropped source pixels (alpha 0 outside the mask) as a PNG data URI, clipped by the traced outline; holes stay holes
+- [x] `document.ts` accepts only a validated `data:image/png;base64` href and the existing path-data alphabet
+- [x] Flat-color sampler, palette code, and `version.ts` removed; duplicate `Point`/`Size` types consolidated
+- [x] Motion: press scale, `@starting-style` fades, mask fade, theme View Transition; all honor `prefers-reduced-motion`
+- [x] Real-model Chrome run on a photo produced a 537x551 transparent cutout showing the real object
+- [ ] a11y scan re-run after the change: not done, Chrome launch timed out twice (environmental)
+      **Verify:** `npm run check` (240 tests, coverage 97%) · real-model browser run · **Dependencies:** T33 · **Scope:** L
+      **Files:** `src/lib/svg/pipeline.ts`, `src/lib/svg/document.ts`, `src/ui/png.ts`, `src/main.ts`, `src/styles/*.css`, `src/ui/{stage,theme,status}.ts`, `docs/adr/0007-*.md`, `docs/adr/0008-*.md`

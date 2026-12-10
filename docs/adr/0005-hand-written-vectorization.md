@@ -1,6 +1,6 @@
 # ADR-0005: Hand-written TypeScript vectorization instead of vtracer-wasm
 
-- **Status:** Accepted
+- **Status:** Accepted. The flat-fill export it describes is superseded by [ADR-0007](0007-real-photo-cutout.md); the vectorization decision stands.
 - **Date:** 2026-09-18
 - **Deciders:** @zahyaah
 

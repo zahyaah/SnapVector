@@ -26,7 +26,7 @@ few seconds on a mid-range laptop.
 
 - Multi-region / multi-object selection in one pass
 - Editing the returned vector paths in-app
-- Gradient or photographic fills (flat fill or small flat palette only)
+- Redrawn or recolored output: the result is the real photo pixels, never a regenerated illustration (ADR-0007)
 - Server-side anything — see Boundaries
 
 ---
@@ -40,7 +40,7 @@ few seconds on a mid-range laptop.
 | `sam-runtime`      | ONNX Runtime Web session, image preprocessing, encoder + decoder, mask tensor out         | `loop-prompt`      |
 | `mask-postprocess` | Hole filling, morphological smoothing, prompt-matched component selection                 | — (pure raster)    |
 | `vectorize`        | Contour trace → simplify → Bezier fit → path data                                         | `mask-postprocess` |
-| `svg-export`       | Fill-color sampling, SVG document assembly, sanitization, download                        | `vectorize`        |
+| `svg-export`       | Cutout pixel crop, SVG document assembly (clipped embedded PNG), sanitization, download                        | `vectorize`        |
 
 Build order: `ui-shell` + `loop-prompt` → `sam-runtime` → `mask-postprocess` → `vectorize` → `svg-export`
 
@@ -72,7 +72,8 @@ This map matches the four delivery phases in the brief:
 | Hosting       | Vercel (static) — see note below                                              | —                 |
 
 No runtime dependencies beyond `onnxruntime-web`. No CSS framework — plain CSS with
-custom properties.
+custom properties, themed with the Astryx neutral tokens (devDependency, CSS only; see
+ADR-0008).
 
 ---
 
@@ -125,9 +126,10 @@ src/
       bezier.ts               Cubic Bezier curve fitting
       path.ts                 Contours -> SVG path `d` strings
     color/
-      sample.ts               Fill color from source pixels inside the mask
+      sample.ts               PixelBuffer and RgbColor types
     svg/
-      document.ts             SVG assembly
+      pipeline.ts             Mask + source pixels -> cutout SVG (crop, clip outline, embedded PNG)
+      document.ts             SVG assembly and validation
       sanitize.ts             Output hardening before download
   styles/
     tokens.css                Design tokens (brand, light + dark)
@@ -268,7 +270,10 @@ Testable conditions for "v1 is done":
 5. A rough loop around a clearly-separated subject returns a mask whose IoU against the
    loop's own filled polygon is > 0.5 on the fixture set (sanity bound, not accuracy target).
 6. A donut-shaped mask vectorizes to an SVG path with two subpaths and `fill-rule: evenodd`.
+   (In the shipped export that path is the `clip-path` of the embedded photo; see ADR-0007.)
 7. "Download SVG" produces a file that opens cleanly in a browser and in Inkscape/Figma.
+   Its pixels inside the mask equal the source pixels; outside the mask they are transparent
+   (verified by unit test, ADR-0007).
 
 **Performance** (mid-range laptop, cold cache, throttled to Fast 3G for load metrics) 8. First contentful paint < 1.5s, and the app is interactive for upload/draw before the
 model has finished downloading. 9. Initial JS bundle (excluding model weights and ORT WASM) < 150 KB gzipped. 10. Model download shows determinate progress; a second visit loads it from cache. 11. Encoder run < 3s and decoder run < 200ms on a 1024×1024 input.
