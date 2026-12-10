@@ -13,6 +13,8 @@ export default defineConfig({
   base: './',
   build: {
     target: 'es2022',
+    // Two pages: the app, and the latency bench at /bench.
+    rollupOptions: { input: ['index.html', 'bench/index.html'] },
   },
   test: {
     environment: 'node',

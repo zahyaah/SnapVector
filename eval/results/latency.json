@@ -1,0 +1,27 @@
+{
+ "devices": [],
+ "pending": [
+  "laptop",
+  "android",
+  "iphone14"
+ ],
+ "server_sam": {
+  "label": "SAM ViT-B PyTorch (server reference)",
+  "runtime": "torch 2.15.0 (CPU, 4 threads)",
+  "hardware": {
+   "cpu": "Apple M1",
+   "memory_gb": 8,
+   "os": "macOS-26.2-arm64-arm-64bit"
+  },
+  "encoder_ms": {
+   "median": 4655.412291467655,
+   "p95": 9524.070791754637,
+   "n": 150
+  },
+  "decoder_ms": {
+   "median": 42.339582985732704,
+   "p95": 95.97530001774433,
+   "n": 300
+  }
+ }
+}

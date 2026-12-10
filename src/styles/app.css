@@ -613,3 +613,30 @@ body {
     transition-duration: 150ms;
   }
 }
+
+/* Latency bench page (/bench). */
+.bench {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  max-width: 42rem;
+}
+.bench__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+}
+.bench__field select,
+.bench__field input,
+.bench__field textarea {
+  min-height: 44px;
+  font: inherit;
+  color: inherit;
+  background: var(--color-surface);
+  border: 1px solid currentcolor;
+  border-radius: 8px;
+  padding: var(--spacing-2);
+}
+.bench__field textarea {
+  font-family: ui-monospace, monospace;
+}
