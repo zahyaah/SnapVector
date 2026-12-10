@@ -1,6 +1,7 @@
 import * as ort from 'onnxruntime-web/wasm';
 
 import { MEASURED_RUNS, runProtocol, WARMUP_RUNS } from '../lib/bench/protocol.js';
+import { timedWithRetry } from '../lib/bench/retry.js';
 import { loopToSamPrompt } from '../lib/geometry/prompt.js';
 import { assessMask } from '../lib/quality/assess.js';
 import { runDecoder, runEncoder } from '../lib/sam/decode.js';
@@ -60,8 +61,13 @@ function resizedPixels(source: HTMLCanvasElement, width: number, height: number)
 
 async function bench(report: (message: string) => void): Promise<object> {
   report('Downloading models without the cache…');
-  const [[encoderBytes, decoderBytes], downloadMs] = await timed(() =>
-    Promise.all([download(ENCODER_MODEL_URL), download(DECODER_MODEL_URL)]),
+  const {
+    value: [encoderBytes, decoderBytes],
+    ms: downloadMs,
+    attempts: downloadAttempts,
+  } = await timedWithRetry(
+    'Model download from Hugging Face (check your connection or DNS)',
+    () => Promise.all([download(ENCODER_MODEL_URL), download(DECODER_MODEL_URL)]),
   );
   const downloadedBytes = encoderBytes.byteLength + decoderBytes.byteLength;
 
@@ -136,6 +142,7 @@ async function bench(report: (message: string) => void): Promise<object> {
     webgpu_available: 'gpu' in navigator,
     model_bytes: downloadedBytes,
     model_download_ms: downloadMs,
+    model_download_attempts: downloadAttempts,
     session_creation_ms: sessionMs,
     peak_js_heap_bytes: peakHeap,
     samples,
