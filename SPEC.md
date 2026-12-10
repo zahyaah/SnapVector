@@ -125,8 +125,8 @@ src/
       simplify.ts             Douglas-Peucker
       bezier.ts               Cubic Bezier curve fitting
       path.ts                 Contours -> SVG path `d` strings
-    color/
-      sample.ts               PixelBuffer and RgbColor types
+    image/
+      pixel-buffer.ts         PixelBuffer type
     svg/
       pipeline.ts             Mask + source pixels -> cutout SVG (crop, clip outline, embedded PNG)
       document.ts             SVG assembly and validation

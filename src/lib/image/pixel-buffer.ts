@@ -3,9 +3,3 @@ export interface PixelBuffer {
   readonly width: number;
   readonly height: number;
 }
-
-export interface RgbColor {
-  readonly r: number;
-  readonly g: number;
-  readonly b: number;
-}

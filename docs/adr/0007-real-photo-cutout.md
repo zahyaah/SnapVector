@@ -38,8 +38,7 @@ outline:
   be emitted.
 
 The flat-color sampler (`color/palette.ts`, `sampleAverageColor`) and the unused
-`version.ts` were deleted. `color/sample.ts` keeps only the `PixelBuffer` and `RgbColor`
-types.
+`version.ts` were deleted. `color/` is gone; `PixelBuffer` now lives in `image/pixel-buffer.ts`.
 
 ## Consequences
 

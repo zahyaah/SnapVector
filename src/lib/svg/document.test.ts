@@ -35,12 +35,6 @@ describe('buildSvgDocument: well-formed output', () => {
   it('clips with evenodd so hole subpaths cut real holes', () => {
     expect(buildSvgDocument(opts())).toContain('clip-rule="evenodd"');
   });
-
-  it('emits an empty document body when there is no outline', () => {
-    const svg = buildSvgDocument(opts({ pathData: '' }));
-    expect(svg).not.toContain('<image');
-    expect(svg).not.toContain('<clipPath');
-  });
 });
 
 describe('buildSvgDocument: contains nothing but the fixed template (safe by construction)', () => {

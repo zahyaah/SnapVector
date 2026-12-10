@@ -1,5 +1,5 @@
 import type { Point } from '../geometry/loop.js';
-import type { PixelBuffer } from '../color/sample.js';
+import type { PixelBuffer } from '../image/pixel-buffer.js';
 import { createBinaryMask, fillHoles, type BinaryMask } from '../mask/binary-mask.js';
 import { postprocessMask } from '../mask/postprocess.js';
 import { fitPolygon } from '../vectorize/bezier.js';
@@ -50,20 +50,6 @@ function foregroundBounds(mask: BinaryMask): Box | null {
   };
 }
 
-/** Copies `box` out of the mask; pixels outside the source (the padding) are 0. */
-function cropMask(mask: BinaryMask, box: Box): BinaryMask {
-  const out = createBinaryMask(box.width, box.height);
-  for (let y = 0; y < box.height; y++) {
-    for (let x = 0; x < box.width; x++) {
-      const sx = box.x + x;
-      const sy = box.y + y;
-      if (sx < 0 || sy < 0 || sx >= mask.width || sy >= mask.height) continue;
-      out.data[y * box.width + x] = mask.data[sy * mask.width + sx]!;
-    }
-  }
-  return out;
-}
-
 function tracePath(mask: BinaryMask): string {
   const curves = traceContours(mask).map((polygon) =>
     fitPolygon(simplifyPolygon(polygon, SIMPLIFY_TOLERANCE_PX), SIMPLIFY_TOLERANCE_PX),
@@ -72,25 +58,33 @@ function tracePath(mask: BinaryMask): string {
 }
 
 /**
- * Copies `box` out of the source photo, keeping only pixels inside `mask` (everything
- * else becomes fully transparent). The embedded image therefore holds the cut-out
- * subject and nothing of the background around it, even if the SVG is ungrouped or the
- * image extracted from it.
+ * Copies `box` out of the source photo and the mask in one pass. The photo copy keeps
+ * only pixels inside `mask` (everything else, including the padding, becomes fully
+ * transparent), so the embedded image holds the cut-out subject and nothing of the
+ * background, even if the SVG is ungrouped or the image extracted from it. The mask
+ * copy is what gets traced into the clip outline.
  */
-function cropMaskedPixels(pixels: PixelBuffer, mask: BinaryMask, box: Box): PixelBuffer {
+function cropCutout(
+  pixels: PixelBuffer,
+  mask: BinaryMask,
+  box: Box,
+): { readonly photo: PixelBuffer; readonly outline: BinaryMask } {
   const data = new Uint8ClampedArray(box.width * box.height * 4);
+  const outline = createBinaryMask(box.width, box.height);
   for (let y = 0; y < box.height; y++) {
     for (let x = 0; x < box.width; x++) {
       const sx = box.x + x;
       const sy = box.y + y;
       if (sx < 0 || sy < 0 || sx >= pixels.width || sy >= pixels.height) continue;
       if (mask.data[sy * mask.width + sx] !== 1) continue;
+      const to = y * box.width + x;
       const from = (sy * pixels.width + sx) * 4;
-      data.set(pixels.data.subarray(from, from + 3), (y * box.width + x) * 4);
-      data[(y * box.width + x) * 4 + 3] = 255;
+      outline.data[to] = 1;
+      data.set(pixels.data.subarray(from, from + 3), to * 4);
+      data[to * 4 + 3] = 255;
     }
   }
-  return { data, width: box.width, height: box.height };
+  return { photo: { data, width: box.width, height: box.height }, outline };
 }
 
 /**
@@ -113,9 +107,10 @@ export function buildResultSvg(
   const box = foregroundBounds(cleaned);
   if (box === null) return null;
 
-  const pathData = tracePath(cropMask(cleaned, box));
+  const { photo, outline } = cropCutout(sourcePixels, cleaned, box);
+  const pathData = tracePath(outline);
   if (pathData === '') return null;
 
-  const imageHref = encodePng(cropMaskedPixels(sourcePixels, cleaned, box));
+  const imageHref = encodePng(photo);
   return buildSvgDocument({ width: box.width, height: box.height, pathData, imageHref });
 }

@@ -18,16 +18,14 @@ const MASK_FILL_RGB: readonly [number, number, number] = [58, 166, 154];
 const MASK_FILL_ALPHA = 130;
 
 // The mask fades in over this long when a new segmentation arrives, so it reads as
-// "this is what was selected" rather than a flash. Shorter under reduced motion; it is
-// opacity only either way, so it never moves relative to the photo underneath.
+// "this is what was selected" rather than a flash. Opacity only, so it never moves
+// relative to the photo underneath.
 const MASK_FADE_MS = 180;
-const MASK_FADE_REDUCED_MS = 150;
 
 function maskFadeOptions(canvas: HTMLCanvasElement): KeyframeAnimationOptions {
-  const reduced = globalThis.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const easing = getComputedStyle(canvas).getPropertyValue('--ease-out').trim();
   return {
-    duration: reduced ? MASK_FADE_REDUCED_MS : MASK_FADE_MS,
+    duration: MASK_FADE_MS,
     easing: easing === '' ? 'ease-out' : easing,
   };
 }

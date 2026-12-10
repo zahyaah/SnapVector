@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { PixelBuffer } from '../color/sample.js';
+import type { PixelBuffer } from '../image/pixel-buffer.js';
 import { createBinaryMask, setPixel, type BinaryMask } from '../mask/binary-mask.js';
 import { buildResultSvg } from './pipeline.js';
 

@@ -7,8 +7,8 @@ export interface SvgDocumentOptions {
   readonly imageHref: string;
 }
 
-function assertInRange(value: number, min: number, max: number, label: string): void {
-  if (!Number.isFinite(value) || value < min || value > max) {
+function assertPositiveInteger(value: number, label: string): void {
+  if (!Number.isInteger(value) || value < 1) {
     throw new Error(`buildSvgDocument: ${label} is out of range: ${String(value)}`);
   }
 }
@@ -49,18 +49,16 @@ function assertSafeImageHref(imageHref: string): void {
 export function buildSvgDocument(options: SvgDocumentOptions): string {
   const { width, height, pathData, imageHref } = options;
 
-  assertInRange(width, 1, Number.MAX_SAFE_INTEGER, 'width');
-  assertInRange(height, 1, Number.MAX_SAFE_INTEGER, 'height');
+  assertPositiveInteger(width, 'width');
+  assertPositiveInteger(height, 'height');
   assertSafePathData(pathData);
   assertSafeImageHref(imageHref);
 
   const w = String(width);
   const h = String(height);
   const body =
-    pathData === ''
-      ? ''
-      : `<defs><clipPath id="cutout"><path d="${pathData}" clip-rule="evenodd"/></clipPath></defs>` +
-        `<image href="${imageHref}" width="${w}" height="${h}" clip-path="url(#cutout)"/>`;
+    `<defs><clipPath id="cutout"><path d="${pathData}" clip-rule="evenodd"/></clipPath></defs>` +
+    `<image href="${imageHref}" width="${w}" height="${h}" clip-path="url(#cutout)"/>`;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${body}</svg>`;
 }

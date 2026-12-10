@@ -1,4 +1,4 @@
-import type { PixelBuffer } from '../lib/color/sample.js';
+import type { PixelBuffer } from '../lib/image/pixel-buffer.js';
 
 /**
  * Encodes RGBA pixels as a `data:image/png;base64,...` URI via a throwaway canvas. PNG
