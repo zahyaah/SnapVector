@@ -100,7 +100,7 @@ describe('buildPathData — coordinates are rounded to a fixed precision', () =>
         p3: { x: 3, y: 0 },
       },
     ];
-    const d = buildPathData([curves], 2);
+    const d = buildPathData([curves]);
     expect(d).toContain('0.12'); // rounded from 0.123456
     expect(d).not.toMatch(/0\.120+\b/); // no trailing zero padding
     expect(d).toContain('1,1'); // 1.000001 rounds to 1, printed as a bare integer
@@ -115,17 +115,9 @@ describe('buildPathData — coordinates are rounded to a fixed precision', () =>
         p3: { x: 3, y: 0 },
       },
     ];
-    const d = buildPathData([curves], 2);
+    const d = buildPathData([curves]);
     expect(d).not.toContain('-0,');
     expect(d).not.toContain(',-0');
-  });
-
-  it('produces more compact output at lower precision', () => {
-    const outer = circlePolygon(80, 73.456789, 0, 0);
-    const curves = fitPolygon(outer, 0.5);
-    const precise = buildPathData([curves], 4);
-    const compact = buildPathData([curves], 1);
-    expect(compact.length).toBeLessThan(precise.length);
   });
 });
 

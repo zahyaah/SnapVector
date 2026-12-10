@@ -7,30 +7,7 @@ const EXTENSION = 'svg';
 // Windows treats these as reserved device names regardless of extension — a download
 // named "CON.svg" fails or misbehaves on that filesystem even though every character in
 // it is otherwise harmless.
-const RESERVED_WINDOWS_NAMES = new Set([
-  'CON',
-  'PRN',
-  'AUX',
-  'NUL',
-  'COM1',
-  'COM2',
-  'COM3',
-  'COM4',
-  'COM5',
-  'COM6',
-  'COM7',
-  'COM8',
-  'COM9',
-  'LPT1',
-  'LPT2',
-  'LPT3',
-  'LPT4',
-  'LPT5',
-  'LPT6',
-  'LPT7',
-  'LPT8',
-  'LPT9',
-]);
+const RESERVED_WINDOWS_NAME_PATTERN = /^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])$/i;
 
 function stripDirectoryComponents(name: string): string {
   const lastSeparator = Math.max(name.lastIndexOf('/'), name.lastIndexOf('\\'));
@@ -60,7 +37,7 @@ export function sanitizeFilename(rawName: string): string {
     .slice(0, MAX_BASENAME_LENGTH);
   base = base.replace(EDGE_JUNK_PATTERN, '');
 
-  if (base === '' || RESERVED_WINDOWS_NAMES.has(base.toUpperCase())) {
+  if (base === '' || RESERVED_WINDOWS_NAME_PATTERN.test(base)) {
     base = DEFAULT_BASENAME;
   }
 

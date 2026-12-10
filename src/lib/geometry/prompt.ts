@@ -21,10 +21,6 @@ export interface SamPrompt {
   readonly box: BoundingBox;
 }
 
-export interface PromptOptions {
-  readonly interiorSampleCount?: number;
-}
-
 export interface PromptError {
   readonly kind: 'degenerate-loop';
 }
@@ -38,10 +34,6 @@ interface ImageBounds {
 // anything useful with a near-zero-area box prompt, so we reject it rather than return a
 // technically-valid but meaningless prompt.
 const MIN_LOOP_AREA = 4;
-
-// However few interior samples a caller requests, the anchor plus this many always
-// satisfies "at least 3 points" (SPEC §9.4) without the caller having to know that.
-const MIN_INTERIOR_SAMPLES = 2;
 
 /**
  * SAM responds to points near an object's centre, not its edge — centroid plus a couple
@@ -63,21 +55,12 @@ function sampleTowardCorner(loop: Polygon, anchor: Point, corner: Point): Point 
   return anchor;
 }
 
-function interiorSamples(
-  loop: Polygon,
-  anchor: Point,
-  box: BoundingBox,
-  count: number,
-): Point[] {
-  const corners: Point[] = [
-    { x: box.maxX, y: box.maxY },
-    { x: box.minX, y: box.minY },
-    { x: box.maxX, y: box.minY },
-    { x: box.minX, y: box.maxY },
+// The anchor plus these two always satisfies "at least 3 points" (SPEC §9.4).
+function interiorSamples(loop: Polygon, anchor: Point, box: BoundingBox): Point[] {
+  return [
+    sampleTowardCorner(loop, anchor, { x: box.maxX, y: box.maxY }),
+    sampleTowardCorner(loop, anchor, { x: box.minX, y: box.minY }),
   ];
-  return Array.from({ length: count }, (_, i) =>
-    sampleTowardCorner(loop, anchor, corners[i % corners.length]!),
-  );
 }
 
 function clampBox(box: BoundingBox, bounds: ImageBounds): BoundingBox {
@@ -115,7 +98,6 @@ function backgroundPoint(loop: Polygon, bounds: ImageBounds): Point | null {
 export function loopToSamPrompt(
   loop: Polygon,
   imageBounds: ImageBounds,
-  options: PromptOptions = {},
 ): Result<SamPrompt, PromptError> {
   if (loop.length < 3 || Math.abs(signedArea(loop)) < MIN_LOOP_AREA) {
     return err({ kind: 'degenerate-loop' });
@@ -125,13 +107,9 @@ export function loopToSamPrompt(
   const centroid = polygonCentroid(loop);
   const anchor = containsPoint(loop, centroid) ? centroid : poleOfInaccessibility(loop);
 
-  const sampleCount = Math.max(
-    MIN_INTERIOR_SAMPLES,
-    options.interiorSampleCount ?? MIN_INTERIOR_SAMPLES,
-  );
   const points: PromptPoint[] = [
     { ...anchor, label: 'foreground' },
-    ...interiorSamples(loop, anchor, box, sampleCount).map((p): PromptPoint => ({
+    ...interiorSamples(loop, anchor, box).map((p): PromptPoint => ({
       ...p,
       label: 'foreground',
     })),

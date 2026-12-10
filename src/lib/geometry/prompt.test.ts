@@ -53,12 +53,6 @@ describe('loopToSamPrompt — foreground point placement', () => {
     expect(prompt.points.length).toBeGreaterThanOrEqual(3);
   });
 
-  it('returns at least 3 foreground points even when the caller requests fewer', () => {
-    const result = loopToSamPrompt(SQUARE, IMAGE_BOUNDS, { interiorSampleCount: 0 });
-    if (!result.ok) throw new Error('expected ok');
-    expect(foregroundPoints(result.value).length).toBeGreaterThanOrEqual(3);
-  });
-
   it('spreads interior samples toward different corners rather than clustering on the anchor', () => {
     const prompt = unwrap(SQUARE);
     const [a, b] = foregroundPoints(prompt).slice(1);
@@ -197,13 +191,7 @@ describe('loopToSamPrompt — extremely thin concave shapes', () => {
       { x: -1000, y: -1 },
       { x: -1, y: -1 },
     ];
-    const result = loopToSamPrompt(
-      thinPlus,
-      { width: 2000, height: 2000 },
-      {
-        interiorSampleCount: 4,
-      },
-    );
+    const result = loopToSamPrompt(thinPlus, { width: 2000, height: 2000 });
     expect(result.ok).toBe(true);
     if (!result.ok) return;
 

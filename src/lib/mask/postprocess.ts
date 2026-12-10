@@ -1,9 +1,5 @@
+import type { Point } from '../geometry/loop.js';
 import { createBinaryMask, type BinaryMask } from './binary-mask.js';
-
-export interface Point {
-  readonly x: number;
-  readonly y: number;
-}
 
 // The same 4-connectivity used throughout lib/mask (binary-mask.ts) — kept consistent
 // so "connected" means the same thing at every stage of the pipeline.

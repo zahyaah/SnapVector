@@ -19,6 +19,7 @@
     "a11y": "node scripts/a11y.mjs"
   },
   "devDependencies": {
+    "@astryxdesign/theme-neutral": "0.7.21",
     "@axe-core/playwright": "^4.13.0",
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.1",

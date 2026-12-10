@@ -1,19 +1,14 @@
+import type { Point } from '../geometry/loop.js';
+import type { Size } from '../geometry/viewport.js';
+
+export type { Size };
+
 /**
  * SAM/MobileSAM's fixed operating resolution: images are always resized so their longest
  * edge is exactly this many pixels before reaching the encoder. See
  * docs/model-signature.md for how this was verified against the actual ONNX graph.
  */
 export const ENCODER_INPUT_SIZE = 1024;
-
-export interface Size {
-  readonly width: number;
-  readonly height: number;
-}
-
-export interface Point {
-  readonly x: number;
-  readonly y: number;
-}
 
 /**
  * The scale factor SAM's `ResizeLongestSide` transform applies. Unlike
@@ -22,18 +17,12 @@ export interface Point {
  * needed — the model operates at a fixed resolution regardless of the source's native
  * size.
  */
-export function encoderResizeScale(
-  sourceSize: Size,
-  targetLongestEdge: number = ENCODER_INPUT_SIZE,
-): number {
-  return targetLongestEdge / Math.max(sourceSize.width, sourceSize.height);
+export function encoderResizeScale(sourceSize: Size): number {
+  return ENCODER_INPUT_SIZE / Math.max(sourceSize.width, sourceSize.height);
 }
 
-export function encoderInputSize(
-  sourceSize: Size,
-  targetLongestEdge: number = ENCODER_INPUT_SIZE,
-): Size {
-  const scale = encoderResizeScale(sourceSize, targetLongestEdge);
+export function encoderInputSize(sourceSize: Size): Size {
+  const scale = encoderResizeScale(sourceSize);
   return {
     width: Math.max(1, Math.round(sourceSize.width * scale)),
     height: Math.max(1, Math.round(sourceSize.height * scale)),
@@ -47,21 +36,13 @@ export function encoderInputSize(
  * bottom-right only, never centering it, so there is no letterbox offset to correct for
  * — a centered letterbox would need one here.
  */
-export function toModelSpace(
-  point: Point,
-  sourceSize: Size,
-  targetLongestEdge: number = ENCODER_INPUT_SIZE,
-): Point {
-  const scale = encoderResizeScale(sourceSize, targetLongestEdge);
+export function toModelSpace(point: Point, sourceSize: Size): Point {
+  const scale = encoderResizeScale(sourceSize);
   return { x: point.x * scale, y: point.y * scale };
 }
 
-export function toImageSpace(
-  point: Point,
-  sourceSize: Size,
-  targetLongestEdge: number = ENCODER_INPUT_SIZE,
-): Point {
-  const scale = encoderResizeScale(sourceSize, targetLongestEdge);
+export function toImageSpace(point: Point, sourceSize: Size): Point {
+  const scale = encoderResizeScale(sourceSize);
   return { x: point.x / scale, y: point.y / scale };
 }
 

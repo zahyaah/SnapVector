@@ -1,102 +1,115 @@
 /*
- * Design tokens. Light is defined on bare :root so no colour exists only inside a media
- * query. Dark is redefined twice — once under the OS preference (guarded so an explicit
- * light override wins) and once under an explicit dark override — which is what lets the
- * manual toggle beat the OS setting in both directions.
+ * Design tokens, sourced from the Astryx design system's neutral theme.
+ *
+ * Only Astryx's CSS is used, never its components: those need React, and this app is
+ * deliberately framework-free (ADR-0002). The theme stylesheet is scoped to
+ * `[data-astryx-theme="neutral"]` on <html> and defines every color as
+ * `light-dark(light, dark)`, so the active mode is just the root's `color-scheme`.
+ * That keeps the existing toggle working unchanged: it sets `data-theme` on <html>,
+ * and the rules below turn that into a color scheme.
  */
+@import '@astryxdesign/theme-neutral/fonts.css';
+@import '@astryxdesign/theme-neutral/theme.css';
 
+/*
+ * Astryx core primitives the theme's own tokens refer to. They normally ship inside
+ * @astryxdesign/core's astryx.css, which is about 330 KB of component styles this app
+ * never uses, so only the primitives are restated here, with Astryx's names and values.
+ */
 :root {
-  color-scheme: light;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
 
-  --color-canvas: #faf9f7;
-  --color-surface: #ffffff;
-  --color-surface-sunken: #f2f0ec;
-  --color-border: #e4e0da;
-  --color-border-strong: #cfc9c0;
-  --color-text: #1a1917;
-  --color-text-muted: #6d675f;
-  --color-accent: #0f7268;
-  --color-accent-hover: #0b5a52;
-  --color-accent-contrast: #ffffff;
-  --color-accent-subtle: #e6f2f0;
-  --color-danger: #a33119;
-  --color-danger-subtle: #fbeceb;
+  --spacing-1: 0.25rem;
+  --spacing-2: 0.5rem;
+  --spacing-3: 0.75rem;
+  --spacing-4: 1rem;
+  --spacing-6: 1.5rem;
+  --spacing-8: 2rem;
+  --spacing-12: 3rem;
+  --spacing-16: 4rem;
 
-  /* The freehand stroke's halo must contrast with the stroke, not with the page, so it
-     inverts with the theme rather than tracking the text colour. Consumed by the overlay
-     canvas in src/ui/stroke-overlay.ts. */
-  --stroke-halo: rgba(0, 0, 0, 0.72);
-
-  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace;
-
-  --text-xs: 0.75rem;
-  --text-sm: 0.875rem;
-  --text-base: 1rem;
-  --text-lg: 1.125rem;
-  --text-xl: 1.5rem;
-  --text-2xl: 2rem;
-  --text-3xl: 2.75rem;
-
-  --leading-tight: 1.15;
-  --leading-normal: 1.55;
-
-  --space-2xs: 0.25rem;
-  --space-xs: 0.5rem;
-  --space-sm: 0.75rem;
-  --space-md: 1rem;
-  --space-lg: 1.5rem;
-  --space-xl: 2rem;
-  --space-2xl: 3rem;
-  --space-3xl: 4rem;
-
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
-  --radius-full: 999px;
-
-  --focus-ring: 0 0 0 2px var(--color-canvas), 0 0 0 4px var(--color-accent);
-  --transition-fast: 120ms ease;
+  --shadow-low:
+    0 1px 1px light-dark(rgb(0 0 0 / 0.06), rgb(0 0 0 / 0.2)),
+    0 2px 8px light-dark(rgb(0 0 0 / 0.06), rgb(0 0 0 / 0.2));
+  --shadow-med:
+    0 1px 2px light-dark(rgb(0 0 0 / 0.1), rgb(0 0 0 / 0.2)),
+    0 2px 12px light-dark(rgb(0 0 0 / 0.1), rgb(0 0 0 / 0.2));
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    color-scheme: dark;
+/* Mode: follow the OS until the user picks one; an explicit choice wins either way. */
+:root {
+  color-scheme: light dark;
+}
 
-    --color-canvas: #1a1816;
-    --color-surface: #221f1d;
-    --color-surface-sunken: #131211;
-    --color-border: #332f2b;
-    --color-border-strong: #4a443e;
-    --color-text: #f2efea;
-    --color-text-muted: #a49d94;
-    --color-accent: #4fc4b4;
-    --color-accent-hover: #6ed6c7;
-    --color-accent-contrast: #0e201e;
-    --color-accent-subtle: #1d2f2c;
-    --color-danger: #f0907a;
-    --color-danger-subtle: #2e1c18;
-
-    --stroke-halo: rgba(255, 255, 255, 0.82);
-  }
+:root[data-theme='light'] {
+  color-scheme: light;
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
+}
 
-  --color-canvas: #1a1816;
-  --color-surface: #221f1d;
-  --color-surface-sunken: #131211;
-  --color-border: #332f2b;
-  --color-border-strong: #4a443e;
-  --color-text: #f2efea;
-  --color-text-muted: #a49d94;
-  --color-accent: #4fc4b4;
-  --color-accent-hover: #6ed6c7;
-  --color-accent-contrast: #0e201e;
-  --color-accent-subtle: #1d2f2c;
-  --color-danger: #f0907a;
-  --color-danger-subtle: #2e1c18;
+/*
+ * App-level aliases. Component styles in app.css read only these names, so the theme
+ * can change in one place.
+ */
+:root {
+  --color-canvas: var(--color-background-body);
+  --color-surface: var(--color-background-surface);
+  --color-surface-sunken: var(--color-background-muted);
+  --color-text: var(--color-text-primary);
+  --color-text-muted: var(--color-text-secondary);
+  --color-border-strong: var(--color-border-emphasized);
+  --color-accent-contrast: var(--color-on-accent);
+  --color-accent-subtle: var(--color-accent-muted);
+  --color-danger: var(--color-text-error);
+  --color-danger-subtle: var(--color-error-muted);
 
-  --stroke-halo: rgba(255, 255, 255, 0.82);
+  /* Brand mark and the selection pen's default color. The neutral theme's accent is
+     near-black/near-white, which reads as "no color" on a drawing tool, so the brand
+     keeps its own teal from the theme's teal family. */
+  --color-brand: var(--color-icon-teal);
+
+  /* The freehand stroke's halo must contrast with the stroke, not with the page, so it
+     inverts with the mode. Read by the overlay canvas in src/ui/stroke-overlay.ts. */
+  --stroke-halo: light-dark(rgb(0 0 0 / 0.72), rgb(255 255 255 / 0.82));
+
+  /* Transparency checkerboard behind the result preview. */
+  --checker-a: light-dark(#ffffff, #1f1f1f);
+  --checker-b: light-dark(#ececec, #2a2a2a);
+
+  --font-sans: var(--font-family-body);
+  --font-display: var(--font-family-heading);
+
+  /* One step up from Astryx's dense app scale (12/14px): this page is mostly prose and
+     status text read at a glance, so it keeps 14px as its small size. */
+  --text-sm: var(--font-size-base);
+  --text-base: 1rem;
+  --text-lg: var(--font-size-lg);
+  --text-xl: var(--font-size-xl);
+
+  --leading-tight: 1.15;
+  --leading-normal: var(--text-body-leading);
+
+  --space-2xs: var(--spacing-1);
+  --space-xs: var(--spacing-2);
+  --space-sm: var(--spacing-3);
+  --space-md: var(--spacing-4);
+  --space-lg: var(--spacing-6);
+  --space-xl: var(--spacing-8);
+  --space-2xl: var(--spacing-12);
+  --space-3xl: var(--spacing-16);
+
+  --radius-sm: var(--radius-inner);
+  --radius-md: var(--radius-element);
+  --radius-lg: var(--radius-container);
+
+  --focus-ring: 0 0 0 2px var(--color-canvas), 0 0 0 4px var(--color-text-primary);
+  --transition-fast: 120ms ease;
+  /* Strong ease-out: motion starts fast (instant response) and settles gently. Also read
+     from JS by the mask fade in src/ui/stage.ts. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }

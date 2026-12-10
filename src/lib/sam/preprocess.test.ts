@@ -31,10 +31,6 @@ describe('encoderResizeScale', () => {
   it('is 1 for an image already exactly at the target size', () => {
     expect(encoderResizeScale({ width: 1024, height: 1024 })).toBe(1);
   });
-
-  it('respects a custom target edge', () => {
-    expect(encoderResizeScale({ width: 512, height: 256 }, 256)).toBe(0.5);
-  });
 });
 
 describe('encoderInputSize', () => {

@@ -44,7 +44,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: var(--space-xs);
-  color: var(--color-accent);
+  color: var(--color-brand);
 }
 
 .brand__mark {
@@ -55,9 +55,10 @@ body {
 
 .brand__name {
   color: var(--color-text);
+  font-family: var(--font-display);
   font-size: var(--text-lg);
-  font-weight: 560;
-  letter-spacing: -0.015em;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.01em;
 }
 
 .theme-toggle {
@@ -74,7 +75,12 @@ body {
   cursor: pointer;
   transition:
     color var(--transition-fast),
-    border-color var(--transition-fast);
+    border-color var(--transition-fast),
+    transform 120ms var(--ease-out);
+}
+
+.theme-toggle:active {
+  transform: scale(0.97);
 }
 
 .theme-toggle:hover {
@@ -127,8 +133,9 @@ body {
 
 .intro__title {
   margin: 0 0 var(--space-xs);
-  font-size: clamp(var(--text-xl), 1.1rem + 2vw, 2.5rem);
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-size: clamp(var(--text-xl), 1.1rem + 2vw, var(--text-display-3-size));
+  font-weight: var(--font-weight-semibold);
   line-height: var(--leading-tight);
   letter-spacing: -0.025em;
   text-wrap: balance;
@@ -164,16 +171,17 @@ body {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
+  box-shadow: var(--shadow-low);
   padding: var(--space-lg);
 }
 
 .panel__heading {
-  margin: 0 0 var(--space-md);
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-  font-weight: 560;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  margin: 0 0 var(--space-xs);
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-tight);
 }
 
 /* SPEC §9.14: the freehand loop is inherently a pointing-device gesture — an
@@ -219,7 +227,7 @@ body {
 .dropzone__text {
   margin: 0;
   font-size: var(--text-base);
-  font-weight: 560;
+  font-weight: var(--font-weight-medium);
 }
 
 .dropzone__hint,
@@ -256,8 +264,11 @@ body {
   border: 1px dashed var(--color-border-strong);
 }
 
+/* A checkerboard, the standard "transparent" backdrop in image tools: the cutout has
+   no background of its own, and this shows exactly where its edges are in either mode. */
 .result-panel__body[data-state='ready'] {
-  background: var(--color-surface-sunken);
+  background: repeating-conic-gradient(var(--checker-a) 0 25%, var(--checker-b) 0 50%) 0 0 /
+    16px 16px;
 }
 
 .result-preview {
@@ -270,6 +281,18 @@ body {
   width: 100%;
   height: auto;
   max-height: 16rem;
+  /* Every result is a freshly inserted <svg>, so @starting-style plays this on each new
+     cutout with no JS: a short fade and settle that says "this is new". */
+  transition:
+    opacity 200ms var(--ease-out),
+    transform 200ms var(--ease-out);
+}
+
+@starting-style {
+  .result-preview svg {
+    opacity: 0;
+    transform: scale(0.97);
+  }
 }
 
 .result-panel__body[data-state='ready'] .empty-note {
@@ -287,8 +310,24 @@ body {
   margin-top: var(--space-sm);
 }
 
-.download-button:disabled {
-  opacity: 0.5;
+/* The one primary action on the page, so it is the only filled button. Compound
+   selectors so these win over `.toolbar-button`, which comes later in this file. */
+.toolbar-button.download-button {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  font-weight: var(--font-weight-medium);
+}
+
+.toolbar-button.download-button:hover:not(:disabled) {
+  border-color: var(--color-accent);
+  opacity: 0.88;
+}
+
+.toolbar-button.download-button:disabled {
+  border-color: var(--color-border);
+  background: var(--color-surface-sunken);
+  color: var(--color-text-muted);
   cursor: not-allowed;
 }
 
@@ -305,6 +344,9 @@ body {
 .dropzone {
   display: grid;
   cursor: pointer;
+  transition:
+    background-color 150ms var(--ease-out),
+    border-color 150ms var(--ease-out);
 }
 
 .stage[data-state='loaded'] .dropzone {
@@ -322,6 +364,15 @@ body {
   border-radius: var(--radius-md);
   overflow: hidden;
   background: var(--color-surface-sunken);
+  /* Plays when `hidden` is removed after an image loads, so the photo fades in where
+     the dropzone was instead of swapping in the same frame. */
+  transition: opacity 250ms var(--ease-out);
+}
+
+@starting-style {
+  .stage__layers {
+    opacity: 0;
+  }
 }
 
 .stage__canvas {
@@ -361,16 +412,26 @@ body {
   min-height: 44px;
   padding: var(--space-xs) var(--space-md);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: var(--color-surface);
   color: var(--color-text);
   font: inherit;
   font-size: var(--text-sm);
   cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast),
+    transform 120ms var(--ease-out);
 }
 
 .toolbar-button:hover {
   border-color: var(--color-border-strong);
+  background: var(--color-overlay-hover);
+}
+
+/* Press feedback on pointer-down, before the click lands. */
+.toolbar-button:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 .stage-clear {
@@ -398,6 +459,14 @@ body {
   border-radius: var(--radius-full);
   background: var(--color-surface);
   cursor: pointer;
+  transition:
+    border-color var(--transition-fast),
+    transform 120ms var(--ease-out);
+}
+
+/* Smaller and round, so it needs a deeper press than the text buttons to read. */
+.pen-swatch:active {
+  transform: scale(0.92);
 }
 
 .pen-swatch:hover {
@@ -408,7 +477,7 @@ body {
   width: 18px;
   height: 18px;
   border-radius: var(--radius-full);
-  background: var(--pen-color, var(--color-accent));
+  background: var(--pen-color, var(--color-brand));
 }
 
 /* A developer-facing diagnostic (T8), not a real feature — styled as a quiet text
@@ -439,12 +508,35 @@ body {
 }
 
 .model-status {
-  margin: 0 0 var(--space-md);
-  padding: var(--space-xs) var(--space-md);
-  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  width: fit-content;
+  margin: 0 0 var(--space-lg);
+  padding: var(--space-2xs) var(--space-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
   background: var(--color-surface);
   font-size: var(--text-sm);
   color: var(--color-text-muted);
+}
+
+/* Status dot: grey while loading, brand teal once ready, red on error. */
+.model-status::before {
+  content: '';
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--radius-full);
+  background: var(--color-text-muted);
+}
+
+.model-status[data-tone='ready']::before {
+  background: var(--color-brand);
+}
+
+.model-status[data-tone='error']::before {
+  background: var(--color-danger);
 }
 
 .model-status:empty {
@@ -452,6 +544,7 @@ body {
 }
 
 .model-status[data-tone='error'] {
+  border-color: transparent;
   color: var(--color-danger);
   background: var(--color-danger-subtle);
 }
@@ -487,4 +580,36 @@ body {
 
 .inference-status[data-tone='error'] {
   color: var(--color-danger);
+}
+
+/* Theme switch: a short cross-fade instead of a one-frame brightness jump. Only the
+   toggle button starts a view transition (src/ui/theme.ts), and never under reduced
+   motion. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 200ms;
+}
+
+/* Reduced motion keeps the fades (they explain what changed) and drops all movement:
+   no press scale, no settle-in scale. */
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle:active,
+  .toolbar-button:active:not(:disabled),
+  .pen-swatch:active {
+    transform: none;
+  }
+
+  .result-preview svg {
+    transition: opacity 150ms var(--ease-out);
+  }
+
+  @starting-style {
+    .result-preview svg {
+      transform: none;
+    }
+  }
+
+  .stage__layers {
+    transition-duration: 150ms;
+  }
 }

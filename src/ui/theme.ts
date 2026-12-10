@@ -7,11 +7,6 @@ export interface ThemeStorage {
   setItem(key: string, value: string): void;
 }
 
-export interface ThemeController {
-  readonly current: Theme;
-  toggle(): Theme;
-}
-
 export function isTheme(value: unknown): value is Theme {
   return value === 'light' || value === 'dark';
 }
@@ -45,6 +40,21 @@ export function writeStoredTheme(storage: ThemeStorage | null, theme: Theme): vo
   }
 }
 
+/**
+ * Runs a theme change inside a View Transition, so the page cross-fades between
+ * light and dark instead of jumping in one frame (duration set in app.css). Falls back
+ * to an instant change where the API is missing or the user asked for reduced motion.
+ * Only the toggle uses this; following an OS change stays instant.
+ */
+function withThemeTransition(change: () => void): void {
+  const reduced = globalThis.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduced || !('startViewTransition' in document)) {
+    change();
+    return;
+  }
+  document.startViewTransition(change);
+}
+
 function safeLocalStorage(): ThemeStorage | null {
   try {
     return globalThis.localStorage;
@@ -56,7 +66,7 @@ function safeLocalStorage(): ThemeStorage | null {
 export function createThemeController(
   root: HTMLElement,
   toggleButton: HTMLButtonElement,
-): ThemeController {
+): void {
   const storage = safeLocalStorage();
   const darkQuery = globalThis.matchMedia('(prefers-color-scheme: dark)');
   let stored = readStoredTheme(storage);
@@ -80,18 +90,14 @@ export function createThemeController(
   });
 
   toggleButton.addEventListener('click', () => {
-    stored = current === 'dark' ? 'light' : 'dark';
-    writeStoredTheme(storage, stored);
-    apply(stored);
+    const next: Theme = current === 'dark' ? 'light' : 'dark';
+    stored = next;
+    // Set before the transition: its callback runs a frame later, and a second click in
+    // that gap must still read the new theme, not the old one.
+    current = next;
+    writeStoredTheme(storage, next);
+    withThemeTransition(() => {
+      apply(next);
+    });
   });
-
-  return {
-    get current(): Theme {
-      return current;
-    },
-    toggle(): Theme {
-      toggleButton.click();
-      return current;
-    },
-  };
 }

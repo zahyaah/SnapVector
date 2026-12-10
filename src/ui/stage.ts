@@ -3,9 +3,9 @@ import {
   capLongestEdge,
   clientToSourcePoint,
   fitWithin,
-  type Point,
   type Size,
 } from '../lib/geometry/viewport.js';
+import type { Point } from '../lib/geometry/loop.js';
 import type { BinaryMaskResult } from '../lib/sam/decode.js';
 import type { PixelBuffer } from '../lib/sam/preprocess.js';
 
@@ -16,6 +16,21 @@ const MAX_STAGE_HEIGHT_PX = 620;
 // is never mistaken for the loop the user is drawing.
 const MASK_FILL_RGB: readonly [number, number, number] = [58, 166, 154];
 const MASK_FILL_ALPHA = 130;
+
+// The mask fades in over this long when a new segmentation arrives, so it reads as
+// "this is what was selected" rather than a flash. Shorter under reduced motion; it is
+// opacity only either way, so it never moves relative to the photo underneath.
+const MASK_FADE_MS = 180;
+const MASK_FADE_REDUCED_MS = 150;
+
+function maskFadeOptions(canvas: HTMLCanvasElement): KeyframeAnimationOptions {
+  const reduced = globalThis.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const easing = getComputedStyle(canvas).getPropertyValue('--ease-out').trim();
+  return {
+    duration: reduced ? MASK_FADE_REDUCED_MS : MASK_FADE_MS,
+    easing: easing === '' ? 'ease-out' : easing,
+  };
+}
 
 export interface Stage {
   readonly overlayCanvas: HTMLCanvasElement;
@@ -181,6 +196,12 @@ export function createStage(root: HTMLElement): Stage {
     setMaskPreview(mask: BinaryMaskResult | null): void {
       latestMask = mask;
       paintMaskLayer();
+      // Only a new mask fades in. Clearing is instant, and so is the repaint on resize
+      // (layoutLayers calls paintMaskLayer directly), so nothing flickers there. The Web
+      // Animations API leaves no inline style behind once it finishes.
+      if (mask !== null) {
+        maskCanvas.animate([{ opacity: 0 }, { opacity: 1 }], maskFadeOptions(maskCanvas));
+      }
     },
 
     onViewportChange(listener: () => void): void {

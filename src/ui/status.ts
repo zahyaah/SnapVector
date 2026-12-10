@@ -1,4 +1,4 @@
-export type StatusTone = 'idle' | 'busy' | 'error';
+export type StatusTone = 'idle' | 'busy' | 'ready' | 'error';
 
 export interface StatusLine {
   set(text: string, tone?: StatusTone): void;

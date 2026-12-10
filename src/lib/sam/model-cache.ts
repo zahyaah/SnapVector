@@ -10,6 +10,10 @@ export type ModelLoadError =
 // bytes cached under the old scheme.
 const CACHE_NAME = 'snapvector-models-v1';
 
+function networkError(error: unknown): ModelLoadError {
+  return { kind: 'network', message: error instanceof Error ? error.message : String(error) };
+}
+
 export interface DownloadProgress {
   readonly loadedBytes: number;
   /** Null when the server didn't send Content-Length — render an indeterminate state
@@ -41,10 +45,7 @@ export async function fetchModelWeights(
   try {
     response = await fetch(url);
   } catch (error) {
-    return err({
-      kind: 'network',
-      message: error instanceof Error ? error.message : String(error),
-    });
+    return err(networkError(error));
   }
 
   if (!response.ok) {
@@ -65,7 +66,7 @@ export async function fetchModelWeights(
     return ok(await response.arrayBuffer());
   }
 
-  const chunks: Uint8Array[] = [];
+  const chunks: Uint8Array<ArrayBuffer>[] = [];
   let loadedBytes = 0;
   try {
     for (;;) {
@@ -81,17 +82,8 @@ export async function fetchModelWeights(
     // genuine "fail mid-download" network interruption, distinct from fetch() itself
     // rejecting (already handled above). Without this, the rejection would propagate
     // uncaught past this function's Result-returning contract.
-    return err({
-      kind: 'network',
-      message: error instanceof Error ? error.message : String(error),
-    });
+    return err(networkError(error));
   }
 
-  const merged = new Uint8Array(loadedBytes);
-  let offset = 0;
-  for (const chunk of chunks) {
-    merged.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-  return ok(merged.buffer);
+  return ok(await new Blob(chunks).arrayBuffer());
 }

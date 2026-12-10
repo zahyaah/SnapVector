@@ -1,10 +1,10 @@
-import type { RgbColor } from '../color/sample.js';
-
 export interface SvgDocumentOptions {
   readonly width: number;
   readonly height: number;
+  /** The outline the image is clipped to. */
   readonly pathData: string;
-  readonly fillColor: RgbColor;
+  /** The cut-out photo, as a `data:image/png;base64,...` URI. */
+  readonly imageHref: string;
 }
 
 function assertInRange(value: number, min: number, max: number, label: string): void {
@@ -28,37 +28,39 @@ function assertSafePathData(pathData: string): void {
   }
 }
 
-function toHexChannel(value: number): string {
-  return Math.round(value).toString(16).padStart(2, '0');
-}
+// base64 alphabet only: a data URI built from anything else (a quote, an angle bracket)
+// could break out of the attribute it is written into.
+const SAFE_IMAGE_HREF_PATTERN = /^data:image\/png;base64,[A-Za-z0-9+/]*={0,2}$/;
 
-function toHexColor(color: RgbColor): string {
-  return `#${toHexChannel(color.r)}${toHexChannel(color.g)}${toHexChannel(color.b)}`;
+function assertSafeImageHref(imageHref: string): void {
+  if (!SAFE_IMAGE_HREF_PATTERN.test(imageHref)) {
+    throw new Error('buildSvgDocument: imageHref is not a base64 PNG data URI');
+  }
 }
 
 /**
- * Assembles the final downloadable SVG document: a fixed `<svg><path/></svg>` template
- * with no room for scripts, event attributes, or external references to enter, since
- * nothing here is interpolated as markup — only numbers and a pre-validated path-data
- * string ever get substituted in. Holes render correctly regardless of the `pathData`'s
- * subpath winding because of `fill-rule="evenodd"` (ADR-0005).
+ * Assembles the final downloadable SVG document: a fixed template holding one embedded
+ * PNG, clipped by one path. Nothing is interpolated as markup — only numbers, a
+ * pre-validated path-data string and a pre-validated base64 PNG data URI — so there is
+ * no room for scripts, event attributes, or external references. The data URI is
+ * self-contained, so the file never fetches anything. `clip-rule="evenodd"` makes hole
+ * subpaths (a donut, a mug handle) cut real holes regardless of winding (ADR-0005).
  */
 export function buildSvgDocument(options: SvgDocumentOptions): string {
-  const { width, height, pathData, fillColor } = options;
+  const { width, height, pathData, imageHref } = options;
 
   assertInRange(width, 1, Number.MAX_SAFE_INTEGER, 'width');
   assertInRange(height, 1, Number.MAX_SAFE_INTEGER, 'height');
-  assertInRange(fillColor.r, 0, 255, 'fillColor.r');
-  assertInRange(fillColor.g, 0, 255, 'fillColor.g');
-  assertInRange(fillColor.b, 0, 255, 'fillColor.b');
   assertSafePathData(pathData);
+  assertSafeImageHref(imageHref);
 
   const w = String(width);
   const h = String(height);
-  const path =
+  const body =
     pathData === ''
       ? ''
-      : `<path d="${pathData}" fill="${toHexColor(fillColor)}" fill-rule="evenodd"/>`;
+      : `<defs><clipPath id="cutout"><path d="${pathData}" clip-rule="evenodd"/></clipPath></defs>` +
+        `<image href="${imageHref}" width="${w}" height="${h}" clip-path="url(#cutout)"/>`;
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${path}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${body}</svg>`;
 }

@@ -4,6 +4,7 @@ import { buildResultSvg } from './lib/svg/pipeline.js';
 import { sanitizeFilename } from './lib/svg/sanitize.js';
 import { createResultPanel } from './ui/result-panel.js';
 import { createStage } from './ui/stage.js';
+import { encodePngDataUri } from './ui/png.js';
 import { createStatusLine } from './ui/status.js';
 import { createStrokeOverlay } from './ui/stroke-overlay.js';
 import { createThemeController } from './ui/theme.js';
@@ -135,7 +136,9 @@ if (stagePanel && stageEl && modelStatusEl && inferenceStatusEl) {
       inferenceStatus.set(`Segmented (confidence ${formatConfidence(mask.iou)})`);
 
       const sourcePixels = stage.readSourcePixels();
-      const svg = sourcePixels ? buildResultSvg(mask, prompt.points[0]!, sourcePixels) : null;
+      const svg = sourcePixels
+        ? buildResultSvg(mask, prompt.points[0]!, sourcePixels, encodePngDataUri)
+        : null;
       if (svg) {
         resultPanel?.showResult(svg, sanitizeFilename(uploadFilename));
       } else {
@@ -240,7 +243,7 @@ if (stagePanel && stageEl && modelStatusEl && inferenceStatusEl) {
       runDecoder: decodeModule.runDecoder,
     };
     modelLoadState = 'ready';
-    modelStatus.set('Segmentation model ready.');
+    modelStatus.set('Segmentation model ready.', 'ready');
 
     // The user may have uploaded an image while the model was still downloading.
     if (stage.sourceSize !== null) void encodeCurrentImage();
