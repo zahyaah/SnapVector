@@ -2,15 +2,21 @@
 PY := eval/.venv/bin/python
 MOBILE_SAM := https://github.com/ChaoningZhang/MobileSAM/archive/f706ad9c4eb7f219c00d9050e46328518ffb65d2.zip
 
-.PHONY: all setup setup-smoke data prompts segmentation export latency quality smoke test demo
+.PHONY: all setup setup-smoke data prompts segmentation export latency quality readme smoke test demo
 
-all: setup data prompts segmentation export quality latency
+all: setup data prompts segmentation export quality latency readme
 
 setup:
 	npm ci
 	uv venv -p 3.12 eval/.venv
 	uv pip install -p eval/.venv -r eval/requirements.txt
 	uv pip install -p eval/.venv --no-deps $(MOBILE_SAM)
+
+# What CI installs: enough for the tests and the 5-image smoke run, without PyTorch.
+setup-smoke:
+	npm ci
+	uv venv -p 3.12 eval/.venv
+	uv pip install -p eval/.venv -r eval/requirements-smoke.txt
 
 data:
 	$(PY) eval/fetch.py annotations
@@ -36,9 +42,13 @@ export:
 quality:
 	$(PY) eval/run_models.py onnx train
 	$(PY) eval/quality/train.py
+	$(PY) eval/quality/make_fixtures.py
 
 latency:
 	$(PY) eval/aggregate_latency.py
+
+readme:
+	python3 eval/readme_tables.py
 
 smoke:
 	$(PY) eval/fetch.py images smoke
@@ -53,4 +63,5 @@ test:
 	cd eval && .venv/bin/python -m pytest -q
 
 demo:
+	npm run build
 	node scripts/record-demo.mjs

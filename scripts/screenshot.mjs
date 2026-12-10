@@ -12,7 +12,7 @@ const VIEWPORTS = [
 
 mkdirSync(OUT_DIR, { recursive: true });
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL ?? 'chrome' });
 
 for (const theme of ['light', 'dark']) {
   for (const viewport of VIEWPORTS) {

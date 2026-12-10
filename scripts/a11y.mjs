@@ -9,8 +9,7 @@ const THEMES = ['light', 'dark'];
 // A test fixture, not a real user asset — used only to reach the "loaded" state below,
 // since the toolbar and its buttons are `[hidden]` (and so invisible to axe entirely)
 // until an image is loaded.
-const FIXTURE =
-  '/private/tmp/claude-501/-Users-kzaydahmed-Desktop-OpenSourced-SnapVector/7298fa07-9b73-4f07-895c-9e362be927b3/scratchpad/fixtures/circle.png';
+const FIXTURE = new URL('../src/bench/test-image.jpg', import.meta.url).pathname;
 
 const STATES = [
   { name: 'empty', prepare: null },
@@ -23,7 +22,7 @@ const STATES = [
   },
 ];
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL ?? 'chrome' });
 let failures = 0;
 
 for (const state of STATES) {
@@ -34,7 +33,7 @@ for (const state of STATES) {
         colorScheme: theme,
       });
       const page = await context.newPage();
-      await page.goto(BASE_URL, { waitUntil: 'networkidle' });
+      await page.goto(BASE_URL, { waitUntil: 'load' });
       await state.prepare?.(page);
 
       const overflow = await page.evaluate(

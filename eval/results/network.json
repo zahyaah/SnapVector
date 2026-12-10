@@ -1,0 +1,11 @@
+{
+ "browser": "Chrome 159.0.8154.59",
+ "session": "load page, load models, open an image, draw a loop, get the SVG",
+ "requestsByHost": {
+  "same origin": 13,
+  "huggingface.co": 2,
+  "us.aws.cdn.hf.co": 2
+ },
+ "nonGetRequests": 0,
+ "requestBodyBytes": 0
+}

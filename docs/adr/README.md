@@ -10,6 +10,7 @@
 | [0006](0006-performance-checkpoint.md) | Phase 2 performance checkpoint: WASM variant, quantization, main-thread question | Accepted (partial) |
 | [0007](0007-real-photo-cutout.md) | Output the real photo pixels as a clipped cutout, not a redrawn vector | Accepted |
 | [0008](0008-astryx-theme-tokens-only.md) | Adopt Astryx theme tokens as CSS only, without its React components | Accepted |
+| [0009](0009-mask-quality-predictor.md) | Ship a small trained predictor of mask quality, as JSON trees | Accepted |
 
 Each record states the context that forced the decision, the decision itself, what it
 costs us, and what was rejected and why. They are append-only: a superseded decision

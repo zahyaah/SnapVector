@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: make setup-smoke
+      # Typecheck, lint, unit tests, formatting and the production build.
+      - run: npm run check
+      - run: npx prettier --check .
+      - run: npm run build
+      - run: eval/.venv/bin/python -m pytest -q
+        working-directory: eval
+      # Fails if a README table no longer matches the committed result files.
+      - run: make readme && git diff --exit-code README.md
+      # Five images through the browser's ONNX models. A sanity check, not a benchmark.
+      - run: make smoke

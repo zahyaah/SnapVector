@@ -1,0 +1,7 @@
+numpy
+pillow
+opencv-python-headless
+onnxruntime
+pycocotools
+scipy
+pytest

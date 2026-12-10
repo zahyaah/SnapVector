@@ -478,3 +478,18 @@ Fixed with a symmetric upper bound on alpha (same fallback as the negative case)
 - [ ] a11y scan re-run after the change: not done, Chrome launch timed out twice (environmental)
       **Verify:** `npm run check` (240 tests, coverage 97%) · real-model browser run · **Dependencies:** T33 · **Scope:** L
       **Files:** `src/lib/svg/pipeline.ts`, `src/lib/svg/document.ts`, `src/ui/png.ts`, `src/main.ts`, `src/styles/*.css`, `src/ui/{stage,theme,status}.ts`, `docs/adr/0007-*.md`, `docs/adr/0008-*.md`
+
+### T35: Measured project: benchmark, latency harness, quality model ✅ (device runs pending)
+
+**Description:** Export metrics, a COCO segmentation benchmark, the `/bench` latency page, a trained mask quality predictor in the UI, CI and a README generated from result files.
+**Acceptance:**
+
+- [x] Export metrics recorded per export; half-pixel outline offset found and fixed
+- [x] Segmentation benchmark on 150 instances with bootstrap intervals and ten analysed failures
+- [x] `/bench` runs the fixed protocol in desktop Chrome and in mobile emulation
+- [ ] Latency from a laptop, a mid-range Android phone and an iPhone 14: pending device runs
+- [x] Quality predictor trained, reported against SAM's own score, shown in the UI, TypeScript/Python parity test
+- [x] a11y scan: 0 violations, 0px overflow (12 configurations)
+- [ ] CI workflow: written and its steps run locally; not yet run on GitHub (nothing pushed)
+- [ ] Optional DAVIS subset: not done
+      **Verify:** `make test` · `make setup-smoke smoke` · `make readme && git diff --exit-code README.md`
