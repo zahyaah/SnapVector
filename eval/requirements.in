@@ -1,0 +1,13 @@
+numpy
+pillow
+opencv-python-headless
+onnxruntime
+torch
+torchvision
+timm
+pycocotools
+scipy
+scikit-learn
+lightgbm
+matplotlib
+pytest

@@ -3,3 +3,8 @@ coverage/
 tasks/
 docs/
 SPEC.md
+eval/.venv/
+eval/cache/
+eval/data/
+eval/results/
+src/lib/quality/model.json

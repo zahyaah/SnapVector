@@ -1,0 +1,122 @@
+[
+ {
+  "rank": 1,
+  "file": "01_1952917.jpg",
+  "ann_id": 1952917,
+  "image_id": 396526,
+  "category": "potted plant",
+  "area_fraction": 0.02408541065088756,
+  "iou": 0.271279749301262,
+  "predicted_iou": 0.8834596276283264,
+  "license": "CC BY-NC 2.0",
+  "source": "http://farm2.staticflickr.com/1119/1413924172_c85443172e_z.jpg"
+ },
+ {
+  "rank": 2,
+  "file": "02_391977.jpg",
+  "ann_id": 391977,
+  "image_id": 434459,
+  "category": "dining table",
+  "area_fraction": 0.07790007744119257,
+  "iou": 0.3083586851673221,
+  "predicted_iou": 0.8163986206054688,
+  "license": "CC BY-SA 2.0",
+  "source": "http://farm7.staticflickr.com/6102/6215222059_ab75321bd0_z.jpg"
+ },
+ {
+  "rank": 3,
+  "file": "03_98004.jpg",
+  "ann_id": 98004,
+  "image_id": 560911,
+  "category": "couch",
+  "area_fraction": 0.18638066008316007,
+  "iou": 0.40674251029390884,
+  "predicted_iou": 0.7677461504936218,
+  "license": "CC BY-NC-SA 2.0",
+  "source": "http://farm3.staticflickr.com/2140/2157319947_88505fcfe3_z.jpg"
+ },
+ {
+  "rank": 4,
+  "file": "04_443469.jpg",
+  "ann_id": 443469,
+  "image_id": 432085,
+  "category": "person",
+  "area_fraction": 0.25997354879999995,
+  "iou": 0.473668869024485,
+  "predicted_iou": 0.8986451029777527,
+  "license": "CC BY-NC-SA 2.0",
+  "source": "http://farm2.staticflickr.com/1378/534056653_2700d64452_z.jpg"
+ },
+ {
+  "rank": 5,
+  "file": "05_1305458.jpg",
+  "ann_id": 1305458,
+  "image_id": 59044,
+  "category": "person",
+  "area_fraction": 0.013220788751463673,
+  "iou": 0.5014058106841612,
+  "predicted_iou": 0.8600205779075623,
+  "license": "CC BY-NC-SA 2.0",
+  "source": "http://farm2.staticflickr.com/1085/1234800682_b3376986c3_z.jpg"
+ },
+ {
+  "rank": 6,
+  "file": "06_2159097.jpg",
+  "ann_id": 2159097,
+  "image_id": 7816,
+  "category": "person",
+  "area_fraction": 0.037606602019906316,
+  "iou": 0.5065390749601276,
+  "predicted_iou": 0.8738698959350586,
+  "license": "CC BY-NC-SA 2.0",
+  "source": "http://farm9.staticflickr.com/8303/8019680141_da3126e418_z.jpg"
+ },
+ {
+  "rank": 7,
+  "file": "07_356276.jpg",
+  "ann_id": 356276,
+  "image_id": 526392,
+  "category": "car",
+  "area_fraction": 0.14293341771771773,
+  "iou": 0.5178008111762055,
+  "predicted_iou": 0.9799906015396118,
+  "license": "CC BY-NC 2.0",
+  "source": "http://farm2.staticflickr.com/1368/1475092316_af874718c0_z.jpg"
+ },
+ {
+  "rank": 8,
+  "file": "08_126838.jpg",
+  "ann_id": 126838,
+  "image_id": 70774,
+  "category": "bicycle",
+  "area_fraction": 0.021412102205882355,
+  "iou": 0.5639209051496246,
+  "predicted_iou": 0.8349925875663757,
+  "license": "CC BY-SA 2.0",
+  "source": "http://farm6.staticflickr.com/5219/5517860224_7973e10013_z.jpg"
+ },
+ {
+  "rank": 9,
+  "file": "09_177845.jpg",
+  "ann_id": 177845,
+  "image_id": 451090,
+  "category": "boat",
+  "area_fraction": 0.09394849102011496,
+  "iou": 0.5676917376806224,
+  "predicted_iou": 0.9570594429969788,
+  "license": "CC BY-SA 2.0",
+  "source": "http://farm4.staticflickr.com/3686/9404551615_6af13a75ee_z.jpg"
+ },
+ {
+  "rank": 10,
+  "file": "10_608482.jpg",
+  "ann_id": 608482,
+  "image_id": 401250,
+  "category": "skis",
+  "area_fraction": 0.020734252870858425,
+  "iou": 0.5828544805093959,
+  "predicted_iou": 0.8374505043029785,
+  "license": "CC BY-NC 2.0",
+  "source": "http://farm3.staticflickr.com/2731/4354193510_c1a71d07de_z.jpg"
+ }
+]

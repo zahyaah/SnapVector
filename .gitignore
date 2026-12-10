@@ -6,3 +6,10 @@ coverage/
 shots/
 .vercel
 .env*
+eval/.venv/
+eval/cache/
+__pycache__/
+.pytest_cache/
+# Regenerated from the committed ids and seed by `make prompts`.
+eval/data/loops_*.json
+eval/data/prompts_*.json
