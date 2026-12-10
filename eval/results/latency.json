@@ -1,7 +1,35 @@
 {
- "devices": [],
+ "devices": [
+  {
+   "source": "devices/laptop.json",
+   "device_class": "laptop",
+   "device_label": "MacBook Air M1",
+   "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Safari/605.1.15",
+   "hardware_concurrency": 8,
+   "execution_provider": "wasm",
+   "model_download_ms": 5815,
+   "session_creation_ms": 1225.0000000000018,
+   "peak_js_heap_bytes": null,
+   "runs": 30,
+   "encoderMs": {
+    "median": 2613.0,
+    "p95": 5877.949999999984
+   },
+   "decoderMs": {
+    "median": 136.0,
+    "p95": 152.65000000000472
+   },
+   "vectorizeMs": {
+    "median": 455.0,
+    "p95": 519.8999999999999
+   },
+   "totalMs": {
+    "median": 622.0,
+    "p95": 697.4999999999959
+   }
+  }
+ ],
  "pending": [
-  "laptop",
   "android",
   "iphone14"
  ],

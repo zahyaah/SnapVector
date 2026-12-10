@@ -1,0 +1,235 @@
+{
+ "schema": 1,
+ "protocol": {
+  "warmup": 3,
+  "measured": 30,
+  "image": {
+   "width": 1024,
+   "height": 768
+  }
+ },
+ "device_class": "laptop",
+ "device_label": "MacBook Air M1",
+ "date": "2026-12-10T17:00:19.327Z",
+ "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Safari/605.1.15",
+ "hardware_concurrency": 8,
+ "execution_provider": "wasm",
+ "wasm_threads": 1,
+ "webgpu_available": true,
+ "model_bytes": 44658416,
+ "model_download_ms": 5815,
+ "session_creation_ms": 1225.0000000000018,
+ "peak_js_heap_bytes": null,
+ "samples": [
+  {
+   "preprocessMs": 21,
+   "encoderMs": 2936,
+   "decoderMs": 159.99999999999636,
+   "vectorizeMs": 587.0000000000036,
+   "totalMs": 773.9999999999964
+  },
+  {
+   "preprocessMs": 16,
+   "encoderMs": 2708,
+   "decoderMs": 146,
+   "vectorizeMs": 458,
+   "totalMs": 636.0000000000073
+  },
+  {
+   "preprocessMs": 6.999999999992724,
+   "encoderMs": 2643,
+   "decoderMs": 141,
+   "vectorizeMs": 474,
+   "totalMs": 643
+  },
+  {
+   "preprocessMs": 9,
+   "encoderMs": 2655,
+   "decoderMs": 143,
+   "vectorizeMs": 452,
+   "totalMs": 623
+  },
+  {
+   "preprocessMs": 12,
+   "encoderMs": 2619,
+   "decoderMs": 131,
+   "vectorizeMs": 452,
+   "totalMs": 609
+  },
+  {
+   "preprocessMs": 6,
+   "encoderMs": 2614,
+   "decoderMs": 133,
+   "vectorizeMs": 483,
+   "totalMs": 642
+  },
+  {
+   "preprocessMs": 13,
+   "encoderMs": 2649,
+   "decoderMs": 144,
+   "vectorizeMs": 498.0000000000073,
+   "totalMs": 670
+  },
+  {
+   "preprocessMs": 8,
+   "encoderMs": 2841,
+   "decoderMs": 139,
+   "vectorizeMs": 435,
+   "totalMs": 599
+  },
+  {
+   "preprocessMs": 7,
+   "encoderMs": 2622,
+   "decoderMs": 143,
+   "vectorizeMs": 456,
+   "totalMs": 625
+  },
+  {
+   "preprocessMs": 7,
+   "encoderMs": 2647.0000000000073,
+   "decoderMs": 150.99999999999272,
+   "vectorizeMs": 537,
+   "totalMs": 719.9999999999927
+  },
+  {
+   "preprocessMs": 7,
+   "encoderMs": 9572,
+   "decoderMs": 154.00000000001455,
+   "vectorizeMs": 475.99999999998545,
+   "totalMs": 656
+  },
+  {
+   "preprocessMs": 8,
+   "encoderMs": 8285,
+   "decoderMs": 141,
+   "vectorizeMs": 462,
+   "totalMs": 630
+  },
+  {
+   "preprocessMs": 9,
+   "encoderMs": 2614,
+   "decoderMs": 131,
+   "vectorizeMs": 433,
+   "totalMs": 589.0000000000146
+  },
+  {
+   "preprocessMs": 4.999999999985448,
+   "encoderMs": 2612,
+   "decoderMs": 132,
+   "vectorizeMs": 422,
+   "totalMs": 580
+  },
+  {
+   "preprocessMs": 6,
+   "encoderMs": 2580,
+   "decoderMs": 133,
+   "vectorizeMs": 437,
+   "totalMs": 595.0000000000146
+  },
+  {
+   "preprocessMs": 3.999999999985448,
+   "encoderMs": 2568,
+   "decoderMs": 129,
+   "vectorizeMs": 499,
+   "totalMs": 654
+  },
+  {
+   "preprocessMs": 6,
+   "encoderMs": 2575,
+   "decoderMs": 140,
+   "vectorizeMs": 439.00000000001455,
+   "totalMs": 604
+  },
+  {
+   "preprocessMs": 7,
+   "encoderMs": 2582,
+   "decoderMs": 131,
+   "vectorizeMs": 439,
+   "totalMs": 594
+  },
+  {
+   "preprocessMs": 5,
+   "encoderMs": 2604,
+   "decoderMs": 136,
+   "vectorizeMs": 467,
+   "totalMs": 628
+  },
+  {
+   "preprocessMs": 10,
+   "encoderMs": 2564,
+   "decoderMs": 130,
+   "vectorizeMs": 481,
+   "totalMs": 637
+  },
+  {
+   "preprocessMs": 6,
+   "encoderMs": 2587,
+   "decoderMs": 135.00000000001455,
+   "vectorizeMs": 458.99999999998545,
+   "totalMs": 621
+  },
+  {
+   "preprocessMs": 6,
+   "encoderMs": 2617,
+   "decoderMs": 136,
+   "vectorizeMs": 449,
+   "totalMs": 611.0000000000146
+  },
+  {
+   "preprocessMs": 9.999999999985448,
+   "encoderMs": 2601,
+   "decoderMs": 134,
+   "vectorizeMs": 415,
+   "totalMs": 573
+  },
+  {
+   "preprocessMs": 6,
+   "encoderMs": 2550,
+   "decoderMs": 133,
+   "vectorizeMs": 484,
+   "totalMs": 648
+  },
+  {
+   "preprocessMs": 4,
+   "encoderMs": 2576,
+   "decoderMs": 136,
+   "vectorizeMs": 454,
+   "totalMs": 615
+  },
+  {
+   "preprocessMs": 5,
+   "encoderMs": 2599,
+   "decoderMs": 136,
+   "vectorizeMs": 444,
+   "totalMs": 606.0000000000146
+  },
+  {
+   "preprocessMs": 4.999999999985448,
+   "encoderMs": 2556,
+   "decoderMs": 129,
+   "vectorizeMs": 437,
+   "totalMs": 591.0000000000146
+  },
+  {
+   "preprocessMs": 6,
+   "encoderMs": 2614.0000000000146,
+   "decoderMs": 141.9999999999709,
+   "vectorizeMs": 490.9999999999709,
+   "totalMs": 662.9999999999709
+  },
+  {
+   "preprocessMs": 6,
+   "encoderMs": 2570,
+   "decoderMs": 129.0000000000291,
+   "vectorizeMs": 385.9999999999709,
+   "totalMs": 540.0000000000291
+  },
+  {
+   "preprocessMs": 3.999999999970896,
+   "encoderMs": 2545,
+   "decoderMs": 129,
+   "vectorizeMs": 309,
+   "totalMs": 463.0000000000291
+  }
+ ]
+}
