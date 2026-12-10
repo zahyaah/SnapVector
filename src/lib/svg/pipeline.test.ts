@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import type { PixelBuffer } from '../image/pixel-buffer.js';
 import { createBinaryMask, setPixel, type BinaryMask } from '../mask/binary-mask.js';
-import { buildResultSvg } from './pipeline.js';
+import { rasterizePathData } from './metrics.js';
+import { buildResult, buildResultSvg } from './pipeline.js';
 
 const FAKE_PNG = 'data:image/png;base64,QUJD';
 
@@ -146,5 +147,61 @@ describe('buildResultSvg: cuts the real photo out of the marked region', () => {
 
     expect(svg).toBeNull();
     expect(encoded).toHaveLength(0);
+  });
+});
+
+describe('buildResult: export fidelity', () => {
+  function disc(size: number, cx: number, cy: number, radius: number): BinaryMask {
+    const mask = createBinaryMask(size, size);
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        if ((x - cx) ** 2 + (y - cy) ** 2 <= radius ** 2) setPixel(mask, x, y, 1);
+      }
+    }
+    return mask;
+  }
+
+  const measure = (mask: BinaryMask) =>
+    buildResult(mask, { x: 60, y: 60 }, gradientImage(120, 120), () => FAKE_PNG)!.measure();
+
+  it('rasterizes back to nearly the mask it was traced from', () => {
+    expect(measure(disc(120, 60, 60, 40)).iouVsCleanedMask).toBeGreaterThan(0.98);
+  });
+
+  it('is not shifted by half a pixel from the mask', () => {
+    // Curve fitting leaves a small per-shape wobble, so average the centroid error over
+    // several radii. A missing pixel-centre offset shows up as about -0.4 px on average.
+    const radii = [15, 25, 40, 50, 55];
+    let errorX = 0;
+    let errorY = 0;
+    for (const radius of radii) {
+      const mask = disc(120, 60, 60, radius);
+      const { svg } = buildResult(mask, { x: 60, y: 60 }, gradientImage(120, 120), () => {
+        return FAKE_PNG;
+      })!;
+      const size = Number(/viewBox="0 0 (\d+)/.exec(svg)![1]);
+      const raster = rasterizePathData(/<path d="([^"]*)"/.exec(svg)![1]!, size, size);
+      let sumX = 0;
+      let sumY = 0;
+      let count = 0;
+      raster.data.forEach((value, index) => {
+        if (value !== 1) return;
+        sumX += index % size;
+        sumY += Math.floor(index / size);
+        count++;
+      });
+      // The crop is centred on the disc, so its centre pixel is (size - 1) / 2.
+      errorX += sumX / count - (size - 1) / 2;
+      errorY += sumY / count - (size - 1) / 2;
+    }
+    expect(Math.abs(errorX / radii.length)).toBeLessThan(0.25);
+    expect(Math.abs(errorY / radii.length)).toBeLessThan(0.25);
+  });
+
+  it('reports path count, node count and byte size', () => {
+    const metrics = measure(disc(120, 60, 60, 40));
+    expect(metrics.pathCount).toBe(1);
+    expect(metrics.nodeCount).toBeGreaterThan(3);
+    expect(metrics.svgBytes).toBeGreaterThan(100);
   });
 });

@@ -2,7 +2,7 @@ const EMPTY_HINT = 'Draw a loop around a subject to create a downloadable SVG.';
 const READY_HINT = 'Ready to download.';
 
 export interface ResultPanel {
-  showResult(svg: string, downloadFilename: string): void;
+  showResult(svg: string, downloadFilename: string, details?: string): void;
   clear(): void;
 }
 
@@ -42,14 +42,14 @@ export function createResultPanel(root: HTMLElement): ResultPanel {
   hint.textContent = EMPTY_HINT;
 
   return {
-    showResult(svg: string, downloadFilename: string): void {
+    showResult(svg: string, downloadFilename: string, details?: string): void {
       revokeObjectUrl();
       preview.replaceChildren();
       preview.insertAdjacentHTML('afterbegin', svg);
       objectUrl = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
       filename = downloadFilename;
       downloadButton.disabled = false;
-      hint.textContent = READY_HINT;
+      hint.textContent = details === undefined ? READY_HINT : `${READY_HINT} ${details}`;
       body.dataset.state = 'ready';
     },
 

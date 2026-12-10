@@ -7,6 +7,7 @@ import { traceContours } from '../vectorize/contours.js';
 import { buildPathData } from '../vectorize/path.js';
 import { simplifyPolygon } from '../vectorize/simplify.js';
 import { buildSvgDocument } from './document.js';
+import { pathStats, placedIou, rasterizePathData, type PathStats } from './metrics.js';
 
 // Pixel-space constants, deliberately not resolution-relative (ADR-0005: the
 // simplification tolerance is "the single knob governing whether output reads as
@@ -50,10 +51,15 @@ function foregroundBounds(mask: BinaryMask): Box | null {
   };
 }
 
+// traceContours puts pixel (x, y)'s sample at coordinate (x, y). In SVG that pixel
+// covers [x, x+1] and its centre is at x + 0.5, so the outline moves by half a pixel.
+const PIXEL_CENTRE = 0.5;
+
 function tracePath(mask: BinaryMask): string {
-  const curves = traceContours(mask).map((polygon) =>
-    fitPolygon(simplifyPolygon(polygon, SIMPLIFY_TOLERANCE_PX), SIMPLIFY_TOLERANCE_PX),
-  );
+  const curves = traceContours(mask).map((polygon) => {
+    const centred = polygon.map((p) => ({ x: p.x + PIXEL_CENTRE, y: p.y + PIXEL_CENTRE }));
+    return fitPolygon(simplifyPolygon(centred, SIMPLIFY_TOLERANCE_PX), SIMPLIFY_TOLERANCE_PX);
+  });
   return buildPathData(curves);
 }
 
@@ -87,6 +93,21 @@ function cropCutout(
   return { photo: { data, width: box.width, height: box.height }, outline };
 }
 
+export interface ExportMetrics extends PathStats {
+  readonly svgBytes: number;
+  /** IoU of the rasterized outline against the model's mask, as it came out. */
+  readonly iouVsModelMask: number;
+  /** IoU against the cleaned mask the outline was actually traced from. */
+  readonly iouVsCleanedMask: number;
+}
+
+export interface ExportResult {
+  readonly svg: string;
+  /** Measures the export. Separate from building it, so the cost is only paid on
+   * request and does not count as part of producing the cutout. */
+  readonly measure: () => ExportMetrics;
+}
+
 /**
  * The full mask-to-SVG pipeline (`mask-postprocess` → `vectorize` → `svg-export`, per
  * SPEC's capability map), composed as one pure function over plain data so it can be
@@ -97,12 +118,12 @@ function cropCutout(
  * because encoding needs a canvas, which this module deliberately does not touch.
  * Returns `null` for a mask with no surviving contour rather than an empty document.
  */
-export function buildResultSvg(
+export function buildResult(
   mask: BinaryMask,
   anchor: Point,
   sourcePixels: PixelBuffer,
   encodePng: (pixels: PixelBuffer) => string,
-): string | null {
+): ExportResult | null {
   const cleaned = postprocessMask(fillHoles(mask, MAX_NOISE_HOLE_SIZE_PX), anchor);
   const box = foregroundBounds(cleaned);
   if (box === null) return null;
@@ -112,5 +133,32 @@ export function buildResultSvg(
   if (pathData === '') return null;
 
   const imageHref = encodePng(photo);
-  return buildSvgDocument({ width: box.width, height: box.height, pathData, imageHref });
+  const svg = buildSvgDocument({
+    width: box.width,
+    height: box.height,
+    pathData,
+    imageHref,
+  });
+
+  return {
+    svg,
+    measure: () => {
+      const raster = rasterizePathData(pathData, box.width, box.height);
+      return {
+        ...pathStats(pathData),
+        svgBytes: new TextEncoder().encode(svg).length,
+        iouVsModelMask: placedIou(raster, box.x, box.y, mask),
+        iouVsCleanedMask: placedIou(raster, box.x, box.y, cleaned),
+      };
+    },
+  };
+}
+
+export function buildResultSvg(
+  mask: BinaryMask,
+  anchor: Point,
+  sourcePixels: PixelBuffer,
+  encodePng: (pixels: PixelBuffer) => string,
+): string | null {
+  return buildResult(mask, anchor, sourcePixels, encodePng)?.svg ?? null;
 }

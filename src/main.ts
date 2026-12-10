@@ -1,6 +1,6 @@
 import { loopToSamPrompt, type SamPrompt } from './lib/geometry/prompt.js';
 import { encoderInputSize, pixelsToEncoderTensor } from './lib/sam/preprocess.js';
-import { buildResultSvg } from './lib/svg/pipeline.js';
+import { buildResult, type ExportMetrics } from './lib/svg/pipeline.js';
 import { sanitizeFilename } from './lib/svg/sanitize.js';
 import { createResultPanel } from './ui/result-panel.js';
 import { createStage } from './ui/stage.js';
@@ -51,6 +51,11 @@ function formatProgress(loadedBytes: number, totalBytes: number | null): string 
   return totalBytes === null
     ? `${mb(loadedBytes)} MB loaded`
     : `${mb(loadedBytes)} / ${mb(totalBytes)} MB (${String(Math.round((loadedBytes / totalBytes) * 100))}%)`;
+}
+
+function formatMetrics(metrics: ExportMetrics): string {
+  const kilobytes = Math.round(metrics.svgBytes / 1024);
+  return `${String(metrics.pathCount)} path(s), ${String(metrics.nodeCount)} nodes, ${String(kilobytes)} KB, outline IoU ${metrics.iouVsModelMask.toFixed(3)}.`;
 }
 
 function formatConfidence(iou: number): string {
@@ -136,11 +141,15 @@ if (stagePanel && stageEl && modelStatusEl && inferenceStatusEl) {
       inferenceStatus.set(`Segmented (confidence ${formatConfidence(mask.iou)})`);
 
       const sourcePixels = stage.readSourcePixels();
-      const svg = sourcePixels
-        ? buildResultSvg(mask, prompt.points[0]!, sourcePixels, encodePngDataUri)
+      const result = sourcePixels
+        ? buildResult(mask, prompt.points[0]!, sourcePixels, encodePngDataUri)
         : null;
-      if (svg) {
-        resultPanel?.showResult(svg, sanitizeFilename(uploadFilename));
+      if (result) {
+        resultPanel?.showResult(
+          result.svg,
+          sanitizeFilename(uploadFilename),
+          formatMetrics(result.measure()),
+        );
       } else {
         resultPanel?.clear();
       }
