@@ -7,7 +7,7 @@ import {
 } from '../lib/geometry/viewport.js';
 import type { Point } from '../lib/geometry/loop.js';
 import type { BinaryMaskResult } from '../lib/sam/decode.js';
-import type { PixelBuffer } from '../lib/sam/preprocess.js';
+import type { PixelBuffer } from '../lib/image/pixel-buffer.js';
 
 const MAX_SOURCE_EDGE = 2048;
 const MAX_STAGE_HEIGHT_PX = 620;

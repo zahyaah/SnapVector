@@ -1,4 +1,5 @@
 import type { Point } from '../geometry/loop.js';
+import type { PixelBuffer } from '../image/pixel-buffer.js';
 import type { Size } from '../geometry/viewport.js';
 
 export type { Size };
@@ -44,12 +45,6 @@ export function toModelSpace(point: Point, sourceSize: Size): Point {
 export function toImageSpace(point: Point, sourceSize: Size): Point {
   const scale = encoderResizeScale(sourceSize);
   return { x: point.x / scale, y: point.y / scale };
-}
-
-export interface PixelBuffer {
-  readonly data: Uint8ClampedArray;
-  readonly width: number;
-  readonly height: number;
 }
 
 export interface EncoderTensor {
