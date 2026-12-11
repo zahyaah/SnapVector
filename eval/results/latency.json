@@ -7,25 +7,25 @@
    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Safari/605.1.15",
    "hardware_concurrency": 8,
    "execution_provider": "wasm",
-   "model_download_ms": 5815,
-   "session_creation_ms": 1225.0000000000018,
+   "model_download_ms": 3308.0000000000036,
+   "session_creation_ms": 1544,
    "peak_js_heap_bytes": null,
    "runs": 30,
    "encoderMs": {
-    "median": 2613.0,
-    "p95": 5877.949999999984
+    "median": 2631.5,
+    "p95": 2746.9
    },
    "decoderMs": {
-    "median": 136.0,
-    "p95": 152.65000000000472
+    "median": 140.0,
+    "p95": 152.74999999999926
    },
    "vectorizeMs": {
-    "median": 455.0,
-    "p95": 519.8999999999999
+    "median": 485.0,
+    "p95": 539.7499999999934
    },
    "totalMs": {
-    "median": 622.0,
-    "p95": 697.4999999999959
+    "median": 652.0,
+    "p95": 709.85
    }
   }
  ],
