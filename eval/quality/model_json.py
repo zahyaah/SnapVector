@@ -24,12 +24,5 @@ def walk(node, values) -> float:
 
 def predict(model: dict, features: dict) -> float:
     values = [features[name] for name in model["features"]]
-    score = 0.0
-    if "linear" in model:
-        linear = model["linear"]
-        score = linear["intercept"] + sum(
-            (v - m) / s * c
-            for v, m, s, c in zip(values, linear["mean"], linear["scale"], linear["coefficients"])
-        )
-    score += sum(walk(tree, values) for tree in model.get("trees", []))
+    score = sum(walk(tree, values) for tree in model["trees"])
     return min(1.0, max(0.0, score))

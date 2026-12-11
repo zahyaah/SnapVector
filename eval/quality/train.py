@@ -1,8 +1,10 @@
 """Trains the mask quality predictor and reports it on the 150 eval instances.
 
+The shipped model is LightGBM. Ridge is reported as a simpler baseline.
+
 Training rows: the browser models on the train split (600 images disjoint from eval,
-three loop variants each). Hyperparameters, the shipped model and the warning threshold
-are all chosen by image-grouped cross-validation on the train rows only.
+three loop variants each). Hyperparameters and the warning threshold
+are chosen by image-grouped cross-validation on the train rows only.
 """
 
 from __future__ import annotations
@@ -77,7 +79,6 @@ def fit_ridge(alpha):
     def fit(x, y):
         scaler = StandardScaler().fit(x)
         model = Ridge(alpha=alpha).fit(scaler.transform(x), y)
-        fit.parts = (scaler, model)
         return lambda z: model.predict(scaler.transform(z))
 
     return fit
@@ -146,21 +147,17 @@ def main() -> None:
     predictions = {name: np.clip(f(x_eval), 0, 1) for name, f in final.items()}
     predictions["sam_score_raw"] = np.clip(x_eval[:, column], 0, 1)
 
-    shipped = min(("lightgbm", "ridge"), key=lambda name: mae(y, oof[name]))
+    shipped = "lightgbm"
+    if mae(y, oof["ridge"]) < mae(y, oof[shipped]):
+        raise SystemExit("ridge now beats LightGBM in cross-validation: revisit ADR-0009")
     threshold = best_threshold(y, oof[shipped])
 
-    model: dict = {"features": list(FEATURE_NAMES), "threshold": threshold}
-    if shipped == "lightgbm":
-        dump = candidates["lightgbm"].booster.dump_model()
-        model["trees"] = [convert_tree(t["tree_structure"]) for t in dump["tree_info"]]
-    else:
-        scaler, ridge = candidates["ridge"].parts
-        model["linear"] = {
-            "mean": scaler.mean_.tolist(),
-            "scale": scaler.scale_.tolist(),
-            "coefficients": ridge.coef_.tolist(),
-            "intercept": float(ridge.intercept_),
-        }
+    dump = candidates[shipped].booster.dump_model()
+    model = {
+        "features": list(FEATURE_NAMES),
+        "threshold": threshold,
+        "trees": [convert_tree(t["tree_structure"]) for t in dump["tree_info"]],
+    }
     exported = np.array([predict(model, dict(zip(FEATURE_NAMES, row))) for row in x_eval])
     assert np.allclose(exported, predictions[shipped], atol=1e-6), "exported model differs from the trained one"
     (REPO / "src/lib/quality/model.json").write_text(json.dumps(model, separators=(",", ":")) + "\n")
@@ -203,9 +200,8 @@ def main() -> None:
             ),
         }
         report["models"][name] = entry
-    if shipped == "lightgbm":
-        gain = candidates["lightgbm"].booster.feature_importance("gain")
-        report["lightgbm_gain_share"] = {n: float(g / gain.sum()) for n, g in zip(FEATURE_NAMES, gain)}
+    gain = candidates[shipped].booster.feature_importance("gain")
+    report["lightgbm_gain_share"] = {n: float(g / gain.sum()) for n, g in zip(FEATURE_NAMES, gain)}
     write_json(RESULTS / "quality.json", report)
     write_markdown(report)
     plot(report)

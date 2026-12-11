@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { PixelBuffer } from '../image/pixel-buffer.js';
 import { createBinaryMask, setPixel, type BinaryMask } from '../mask/binary-mask.js';
 import { rasterizePathData } from './metrics.js';
-import { buildResult, buildResultSvg } from './pipeline.js';
+import { buildResult } from './pipeline.js';
 
 const FAKE_PNG = 'data:image/png;base64,QUJD';
 
@@ -27,10 +27,11 @@ function gradientImage(width: number, height: number): PixelBuffer {
 /** Runs the pipeline with a recording encoder, returning the SVG and what it was given. */
 function run(mask: BinaryMask, anchor: { x: number; y: number }, image: PixelBuffer) {
   const encoded: PixelBuffer[] = [];
-  const svg = buildResultSvg(mask, anchor, image, (pixels) => {
-    encoded.push(pixels);
-    return FAKE_PNG;
-  });
+  const svg =
+    buildResult(mask, anchor, image, (pixels) => {
+      encoded.push(pixels);
+      return FAKE_PNG;
+    })?.svg ?? null;
   return { svg, encoded };
 }
 
@@ -44,7 +45,7 @@ function countMoveCommands(svg: string): number {
   return match ? (match[1]!.match(/M/g) ?? []).length : 0;
 }
 
-describe('buildResultSvg: cuts the real photo out of the marked region', () => {
+describe('buildResult: cuts the real photo out of the marked region', () => {
   it('embeds the cropped photo, clipped by one outline, sized to the subject plus padding', () => {
     const mask = createBinaryMask(40, 40);
     fillRect(mask, 10, 10, 30, 30);
@@ -196,6 +197,14 @@ describe('buildResult: export fidelity', () => {
     }
     expect(Math.abs(errorX / radii.length)).toBeLessThan(0.25);
     expect(Math.abs(errorY / radii.length)).toBeLessThan(0.25);
+  });
+
+  it('reports where the crop sits in the source image', () => {
+    const mask = createBinaryMask(120, 120);
+    fillRect(mask, 20, 30, 60, 70);
+    const result = buildResult(mask, { x: 40, y: 50 }, gradientImage(120, 120), () => FAKE_PNG);
+    // The foreground starts at (20, 30); the crop adds 2 px of padding.
+    expect(result?.origin).toEqual({ x: 18, y: 28 });
   });
 
   it('reports path count, node count and byte size', () => {

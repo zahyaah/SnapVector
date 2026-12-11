@@ -36,25 +36,14 @@ for (const job of jobs) {
       if (result === null) return null;
       const metrics = result.measure();
 
-      // Independent check: let the browser render the SVG, then read its alpha. The
-      // crop offset is recovered the same way the pipeline chose it.
-      const { postprocessMask } = await import('/src/lib/mask/postprocess.ts');
-      const { fillHoles } = await import('/src/lib/mask/binary-mask.ts');
-      const cleaned = postprocessMask(fillHoles(model, 64), anchor);
-      let minX = width;
-      let minY = height;
-      cleaned.data.forEach((v, i) => {
-        if (!v) return;
-        minX = Math.min(minX, i % width);
-        minY = Math.min(minY, Math.floor(i / width));
-      });
+      // Independent check: let the browser render the SVG, then read its alpha.
       const url = URL.createObjectURL(new Blob([result.svg], { type: 'image/svg+xml' }));
       const rendered = new Image();
       rendered.src = url;
       await rendered.decode();
       URL.revokeObjectURL(url);
       const frame = new OffscreenCanvas(width, height).getContext('2d');
-      frame.drawImage(rendered, minX - 2, minY - 2);
+      frame.drawImage(rendered, result.origin.x, result.origin.y);
       const alpha = frame.getImageData(0, 0, width, height).data;
       let intersection = 0;
       let union = 0;

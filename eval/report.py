@@ -23,7 +23,7 @@ from common import (  # noqa: E402
     size_bin,
     write_json,
 )
-from metrics import BOOTSTRAP_RESAMPLES, BOUNDARY_TOLERANCE_FRACTION, boundary_f, mask_iou, summarize  # noqa: E402
+from metrics import BOOTSTRAP_RESAMPLES, BOUNDARY_TOLERANCE_FRACTION, bootstrap_ci, boundary_f, mask_iou, summarize  # noqa: E402
 
 MODEL_LABELS = {
     "onnx": "MobileSAM ONNX (browser models)",
@@ -98,11 +98,9 @@ def main() -> None:
         a = {r["ann_id"]: r["iou"] for r in scores["onnx"] if r["prompt"] == prompt}
         b = {r["ann_id"]: r["iou"] for r in scores["mobile"] if r["prompt"] == prompt}
         diff = np.array([a[k] - b[k] for k in sorted(a)])
-        rng = np.random.default_rng(SEED)
-        means = diff[rng.integers(0, len(diff), (BOOTSTRAP_RESAMPLES, len(diff)))].mean(axis=1)
         paired[prompt] = {
             "mean_difference": float(diff.mean()),
-            "ci95": [float(np.percentile(means, 2.5)), float(np.percentile(means, 97.5))],
+            "ci95": bootstrap_ci(diff),
             "max_abs_difference": float(np.abs(diff).max()),
         }
     output["onnx_minus_pytorch_iou"] = paired

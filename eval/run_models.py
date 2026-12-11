@@ -37,11 +37,7 @@ from common import (
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "quality"))
 from features import mask_features  # noqa: E402
-
-
-def iou(a: np.ndarray, b: np.ndarray) -> float:
-    union = np.logical_or(a, b).sum()
-    return float(np.logical_and(a, b).sum() / union) if union else 1.0
+from metrics import mask_iou  # noqa: E402
 
 
 class OnnxModel:
@@ -170,7 +166,7 @@ def main() -> None:
                 "ann_id": record["ann_id"],
                 "prompt": kind,
                 "variant": variant,
-                "iou": iou(mask, truth),
+                "iou": mask_iou(mask, truth),
                 "predicted_iou": score,
                 "rle": encode_mask(mask),
             }

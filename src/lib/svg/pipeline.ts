@@ -103,6 +103,8 @@ export interface ExportMetrics extends PathStats {
 
 export interface ExportResult {
   readonly svg: string;
+  /** Where the cropped SVG's top-left corner sits in the source image. */
+  readonly origin: Point;
   /** Measures the export. Separate from building it, so the cost is only paid on
    * request and does not count as part of producing the cutout. */
   readonly measure: () => ExportMetrics;
@@ -142,6 +144,7 @@ export function buildResult(
 
   return {
     svg,
+    origin: { x: box.x, y: box.y },
     measure: () => {
       const raster = rasterizePathData(pathData, box.width, box.height);
       return {
@@ -152,13 +155,4 @@ export function buildResult(
       };
     },
   };
-}
-
-export function buildResultSvg(
-  mask: BinaryMask,
-  anchor: Point,
-  sourcePixels: PixelBuffer,
-  encodePng: (pixels: PixelBuffer) => string,
-): string | null {
-  return buildResult(mask, anchor, sourcePixels, encodePng)?.svg ?? null;
 }

@@ -28,15 +28,6 @@ describe('predictIou', () => {
     expect(predictIou(model, features)).toBeCloseTo(0.75);
   });
 
-  it('applies a standardized linear model', () => {
-    const model: QualityModel = {
-      features: ['predicted_iou'],
-      threshold: 0.5,
-      linear: { mean: [0.6], scale: [0.2], coefficients: [0.1], intercept: 0.5 },
-    };
-    expect(predictIou(model, features)).toBeCloseTo(0.6);
-  });
-
   it('clamps to the IoU range', () => {
     expect(predictIou({ features: [], threshold: 0.5, trees: [3] }, features)).toBe(1);
     expect(predictIou({ features: [], threshold: 0.5, trees: [-3] }, features)).toBe(0);

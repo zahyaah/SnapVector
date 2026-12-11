@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-from common import CACHE, IMAGES, decode_mask, load_records, read_json, write_json
+from common import CACHE, DATA, IMAGES, decode_mask, load_records, read_json, write_json
 
 
 def main() -> None:
     records = {r["ann_id"]: r for r in load_records("eval")}
-    prompts = {p["ann_id"]: p for p in read_json(CACHE.parent / "data" / "prompts_eval.json")}
+    prompts = {p["ann_id"]: p for p in read_json(DATA / "prompts_eval.json")}
     output = CACHE / "masks"
     output.mkdir(parents=True, exist_ok=True)
     jobs = []
