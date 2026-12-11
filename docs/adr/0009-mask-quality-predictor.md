@@ -12,7 +12,7 @@ The app had no better signal to warn the user with.
 ## Decision
 
 Train a LightGBM regressor to predict a mask's true IoU from features the browser already
-has. Choose hyperparameters, the model and the warning threshold by image-grouped
+has. Choose hyperparameters and the warning threshold by image-grouped
 cross-validation on 600 training images, and report on 150 images never used for either.
 Export the trees as JSON and evaluate them with a short TypeScript function, so no new
 runtime dependency is added. Python and TypeScript features are held together by shared

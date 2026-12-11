@@ -162,12 +162,12 @@ if (stagePanel && stageEl && modelStatusEl && inferenceStatusEl) {
           loop,
           embedding: currentEmbedding.data as Float32Array,
         });
-        resultPanel?.showResult(
-          result.svg,
-          sanitizeFilename(uploadFilename),
-          formatMetrics(result.measure()),
-          formatWarning(quality),
-        );
+        resultPanel?.showResult({
+          svg: result.svg,
+          filename: sanitizeFilename(uploadFilename),
+          details: formatMetrics(result.measure()),
+          warning: formatWarning(quality),
+        });
       } else {
         resultPanel?.clear();
       }
