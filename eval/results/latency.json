@@ -1,6 +1,34 @@
 {
  "devices": [
   {
+   "source": "devices/iphone14.json",
+   "device_class": "iphone14",
+   "device_label": "iPhone 14",
+   "user_agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Mobile/15E148 Safari/604.1",
+   "hardware_concurrency": 4,
+   "execution_provider": "wasm",
+   "model_download_ms": 3130,
+   "session_creation_ms": 522,
+   "peak_js_heap_bytes": null,
+   "runs": 30,
+   "encoderMs": {
+    "median": 3559.0,
+    "p95": 3830.65
+   },
+   "decoderMs": {
+    "median": 185.0,
+    "p95": 194.0
+   },
+   "vectorizeMs": {
+    "median": 198.0,
+    "p95": 224.14999999999998
+   },
+   "totalMs": {
+    "median": 423.5,
+    "p95": 462.79999999999995
+   }
+  },
+  {
    "source": "devices/laptop.json",
    "device_class": "laptop",
    "device_label": "MacBook Air M1",
@@ -30,8 +58,7 @@
   }
  ],
  "pending": [
-  "android",
-  "iphone14"
+  "android"
  ],
  "server_sam": {
   "label": "SAM ViT-B PyTorch (server reference)",

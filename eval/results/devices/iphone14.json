@@ -1,0 +1,236 @@
+{
+ "schema": 1,
+ "protocol": {
+  "warmup": 3,
+  "measured": 30,
+  "image": {
+   "width": 1024,
+   "height": 768
+  }
+ },
+ "device_class": "iphone14",
+ "device_label": "iPhone 14",
+ "date": "2026-12-11T06:20:22.565Z",
+ "user_agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Mobile/15E148 Safari/604.1",
+ "hardware_concurrency": 4,
+ "execution_provider": "wasm",
+ "wasm_threads": 1,
+ "webgpu_available": true,
+ "model_bytes": 44658416,
+ "model_download_ms": 3130,
+ "model_download_attempts": 1,
+ "session_creation_ms": 522,
+ "peak_js_heap_bytes": null,
+ "samples": [
+  {
+   "preprocessMs": 6,
+   "encoderMs": 3164,
+   "decoderMs": 166,
+   "vectorizeMs": 193,
+   "totalMs": 396
+  },
+  {
+   "preprocessMs": 6,
+   "encoderMs": 3090,
+   "decoderMs": 160,
+   "vectorizeMs": 196,
+   "totalMs": 392
+  },
+  {
+   "preprocessMs": 6,
+   "encoderMs": 3214,
+   "decoderMs": 164,
+   "vectorizeMs": 199,
+   "totalMs": 399
+  },
+  {
+   "preprocessMs": 5,
+   "encoderMs": 3160,
+   "decoderMs": 157,
+   "vectorizeMs": 185,
+   "totalMs": 378
+  },
+  {
+   "preprocessMs": 5,
+   "encoderMs": 3301,
+   "decoderMs": 159,
+   "vectorizeMs": 201,
+   "totalMs": 395
+  },
+  {
+   "preprocessMs": 6,
+   "encoderMs": 3258,
+   "decoderMs": 165,
+   "vectorizeMs": 190,
+   "totalMs": 392
+  },
+  {
+   "preprocessMs": 6,
+   "encoderMs": 3194,
+   "decoderMs": 166,
+   "vectorizeMs": 195,
+   "totalMs": 397
+  },
+  {
+   "preprocessMs": 6,
+   "encoderMs": 3289,
+   "decoderMs": 169,
+   "vectorizeMs": 180,
+   "totalMs": 385
+  },
+  {
+   "preprocessMs": 6,
+   "encoderMs": 3318,
+   "decoderMs": 170,
+   "vectorizeMs": 187,
+   "totalMs": 396
+  },
+  {
+   "preprocessMs": 5,
+   "encoderMs": 3274,
+   "decoderMs": 164,
+   "vectorizeMs": 175,
+   "totalMs": 375
+  },
+  {
+   "preprocessMs": 6,
+   "encoderMs": 3284,
+   "decoderMs": 168,
+   "vectorizeMs": 186,
+   "totalMs": 390
+  },
+  {
+   "preprocessMs": 6,
+   "encoderMs": 3196,
+   "decoderMs": 179,
+   "vectorizeMs": 201,
+   "totalMs": 418
+  },
+  {
+   "preprocessMs": 6,
+   "encoderMs": 3471,
+   "decoderMs": 178,
+   "vectorizeMs": 191,
+   "totalMs": 407
+  },
+  {
+   "preprocessMs": 6,
+   "encoderMs": 3468,
+   "decoderMs": 177,
+   "vectorizeMs": 197,
+   "totalMs": 416
+  },
+  {
+   "preprocessMs": 7,
+   "encoderMs": 3560,
+   "decoderMs": 193,
+   "vectorizeMs": 206,
+   "totalMs": 440
+  },
+  {
+   "preprocessMs": 7,
+   "encoderMs": 3864,
+   "decoderMs": 184,
+   "vectorizeMs": 197,
+   "totalMs": 423
+  },
+  {
+   "preprocessMs": 7,
+   "encoderMs": 3558,
+   "decoderMs": 193,
+   "vectorizeMs": 200,
+   "totalMs": 434
+  },
+  {
+   "preprocessMs": 6,
+   "encoderMs": 3599,
+   "decoderMs": 187,
+   "vectorizeMs": 196,
+   "totalMs": 424
+  },
+  {
+   "preprocessMs": 7,
+   "encoderMs": 3652,
+   "decoderMs": 186,
+   "vectorizeMs": 197,
+   "totalMs": 425
+  },
+  {
+   "preprocessMs": 7,
+   "encoderMs": 3690,
+   "decoderMs": 194,
+   "vectorizeMs": 204,
+   "totalMs": 439
+  },
+  {
+   "preprocessMs": 6,
+   "encoderMs": 3695,
+   "decoderMs": 189,
+   "vectorizeMs": 197,
+   "totalMs": 427
+  },
+  {
+   "preprocessMs": 7,
+   "encoderMs": 3731,
+   "decoderMs": 193,
+   "vectorizeMs": 215,
+   "totalMs": 449
+  },
+  {
+   "preprocessMs": 7,
+   "encoderMs": 3736,
+   "decoderMs": 193,
+   "vectorizeMs": 217,
+   "totalMs": 452
+  },
+  {
+   "preprocessMs": 7,
+   "encoderMs": 3774,
+   "decoderMs": 194,
+   "vectorizeMs": 207,
+   "totalMs": 443
+  },
+  {
+   "preprocessMs": 7,
+   "encoderMs": 3767,
+   "decoderMs": 194,
+   "vectorizeMs": 214,
+   "totalMs": 454
+  },
+  {
+   "preprocessMs": 8,
+   "encoderMs": 3850,
+   "decoderMs": 193,
+   "vectorizeMs": 214,
+   "totalMs": 448
+  },
+  {
+   "preprocessMs": 7,
+   "encoderMs": 3747,
+   "decoderMs": 193,
+   "vectorizeMs": 214,
+   "totalMs": 449
+  },
+  {
+   "preprocessMs": 7,
+   "encoderMs": 3760,
+   "decoderMs": 193,
+   "vectorizeMs": 215,
+   "totalMs": 451
+  },
+  {
+   "preprocessMs": 7,
+   "encoderMs": 3769,
+   "decoderMs": 193,
+   "vectorizeMs": 230,
+   "totalMs": 470
+  },
+  {
+   "preprocessMs": 11,
+   "encoderMs": 3807,
+   "decoderMs": 194,
+   "vectorizeMs": 235,
+   "totalMs": 475
+  }
+ ]
+}
