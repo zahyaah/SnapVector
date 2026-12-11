@@ -13,3 +13,6 @@ __pycache__/
 # Regenerated from the committed ids and seed by `make prompts`.
 eval/data/loops_*.json
 eval/data/prompts_*.json
+
+# Local Claude Code settings.
+.claude/
